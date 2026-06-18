@@ -6,6 +6,8 @@ const AppError = require("../utils/appError");
 const { catchAsync } = require("../utils/catchAsync");
 const { responseJson } = require("../utils/responseJson");
 
+const NON_EXPENSE_TYPE_PATTERN = /income|credit|credited|received|^savings?$|^save$/i;
+
 function getDateRange(firstDate, lastDate) {
     const start = firstDate ? new Date(firstDate) : new Date(new Date().getFullYear(), new Date().getMonth(), 1);
     const end = lastDate ? new Date(lastDate) : new Date(start.getFullYear(), start.getMonth() + 1, 0);
@@ -55,8 +57,16 @@ function isIncomeLikeTransaction(transaction) {
     return /income|credit|credited|received/i.test(String(transaction?.type || ""));
 }
 
+function isSavingsTransaction(transaction) {
+    return /^(savings?|save)$/i.test(String(transaction?.type || "").trim());
+}
+
+function isExpenseTransaction(transaction) {
+    return !isIncomeLikeTransaction(transaction) && !isSavingsTransaction(transaction);
+}
+
 function getMerchantQuery(userId, merchant) {
-    const query = { userId, type: { $not: /income|credit|credited|received/i } };
+    const query = { userId, type: { $not: NON_EXPENSE_TYPE_PATTERN } };
 
     if (merchant === "Unknown") {
         query.$and = [
@@ -181,7 +191,7 @@ exports.monthlyTransactions = catchAsync(async (req, res, next) => {
                         $lte: new Date( lastDate)
                     },
                     userId,
-                    type: { $not: /income|credit|credited|received/i }
+                    type: { $not: NON_EXPENSE_TYPE_PATTERN }
                 }
             },
             {
@@ -251,14 +261,16 @@ exports.dashboard = catchAsync(async (req, res) => {
         GmailConnection.findOne({ userId }).lean()
     ]);
 
-    const expenseTransactions = currentExpenses.filter((expense) => !isIncomeLikeTransaction(expense));
-    const previousExpenseTransactions = previousExpenses.filter((expense) => !isIncomeLikeTransaction(expense));
+    const savingsTransactions = currentExpenses.filter(isSavingsTransaction);
+    const previousSavingsTransactions = previousExpenses.filter(isSavingsTransaction);
+    const expenseTransactions = currentExpenses.filter(isExpenseTransaction);
+    const previousExpenseTransactions = previousExpenses.filter(isExpenseTransaction);
     const totalExpense = expenseTransactions.reduce((sum, expense) => sum + Number(expense.price || 0), 0);
     const previousExpense = previousExpenseTransactions.reduce((sum, expense) => sum + Number(expense.price || 0), 0);
     const totalIncome = currentIncomes.reduce((sum, income) => sum + Number(income.amount || 0), 0);
     const previousIncome = previousIncomes.reduce((sum, income) => sum + Number(income.amount || 0), 0);
-    const netSavings = totalIncome - totalExpense;
-    const previousSavings = previousIncome - previousExpense;
+    const netSavings = savingsTransactions.reduce((sum, expense) => sum + Number(expense.price || 0), 0);
+    const previousSavings = previousSavingsTransactions.reduce((sum, expense) => sum + Number(expense.price || 0), 0);
 
     const categoryMap = new Map();
     const merchantMap = new Map();
@@ -339,7 +351,7 @@ exports.dashboard = catchAsync(async (req, res) => {
 
     const allExpenses = await Expense.find({ userId }).lean();
     const allTimeMerchantMap = new Map();
-    allExpenses.filter((expense) => !isIncomeLikeTransaction(expense)).forEach((expense) => {
+    allExpenses.filter(isExpenseTransaction).forEach((expense) => {
         const amount = Number(expense.price || 0);
         const merchant = getMerchantName(expense);
 
