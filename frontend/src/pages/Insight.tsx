@@ -18,12 +18,10 @@ import {
   useMediaQuery,
   useTheme,
 } from '@mui/material';
-import AccountBalanceWalletIcon from '@mui/icons-material/AccountBalanceWallet';
 import HealthAndSafetyIcon from '@mui/icons-material/HealthAndSafety';
 import InsightsIcon from '@mui/icons-material/Insights';
 import SavingsIcon from '@mui/icons-material/Savings';
 import TrendingDownIcon from '@mui/icons-material/TrendingDown';
-import TrendingUpIcon from '@mui/icons-material/TrendingUp';
 import WarningAmberIcon from '@mui/icons-material/WarningAmber';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchInsightDashboard } from '../ReduxToolkit/slices/insightSlice';
