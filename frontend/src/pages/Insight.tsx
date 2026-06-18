@@ -94,13 +94,13 @@ const Insight: React.FC = () => {
   const gmailStatus = dashboard?.gmailStatus;
 
   const metricCards = [
-    {
-      title: 'Income',
-      value: formatCurrency(summary.totalIncome),
-      delta: formatPercent(summary.incomeChangePercent),
-      icon: <TrendingUpIcon />,
-      color: '#16a34a',
-    },
+    // {
+    //   title: 'Income',
+    //   value: formatCurrency(summary.totalIncome),
+    //   delta: formatPercent(summary.incomeChangePercent),
+    //   icon: <TrendingUpIcon />,
+    //   color: '#16a34a',
+    // },
     {
       title: 'Expense',
       value: formatCurrency(summary.totalExpense),
@@ -115,13 +115,13 @@ const Insight: React.FC = () => {
       icon: <SavingsIcon />,
       color: '#2563eb',
     },
-    {
-      title: 'Balance',
-      value: formatCurrency(summary.currentBalance),
-      delta: budgetHealth?.status || 'Good',
-      icon: <AccountBalanceWalletIcon />,
-      color: '#7c3aed',
-    },
+    // {
+    //   title: 'Balance',
+    //   value: formatCurrency(summary.currentBalance),
+    //   delta: budgetHealth?.status || 'Good',
+    //   icon: <AccountBalanceWalletIcon />,
+    //   color: '#7c3aed',
+    // },
   ];
 
   const pieOptions = {

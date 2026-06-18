@@ -10,63 +10,63 @@ const seededMerchantRules = [
         label: 'grocery-delivery',
         match: /\b(blinkit|zepto|instamart|swiggy\s+instamart|bigbasket|dmart|jiomart)\b/i,
         type: 'Needs',
-        category: 'grocery',
+        category: 'Grocery',
         confidence: 0.9
     },
     {
         label: 'investments',
         match: /\b(sip|mutual\s+fund|mf|rd|fd|ppf|nps|investment|groww|zerodha|upstox|kuvera|smallcase)\b/i,
         type: 'Savings',
-        category: 'investment',
+        category: 'Investment',
         confidence: 0.9
     },
     {
         label: 'medical',
         match: /\b(pharmacy|medical|medicine|hospital|clinic|doctor|apollo\s+pharmacy|pharmeasy|netmeds|tata\s+1mg)\b/i,
         type: 'Needs',
-        category: 'medical',
+        category: 'Medical',
         confidence: 0.88
     },
     {
         label: 'transport',
         match: /\b(fuel|petrol|diesel|indian\s+oil|bharat\s+petroleum|hpcl|metro|bus|train|uber|ola|rapido)\b/i,
         type: 'Needs',
-        category: 'transport',
+        category: 'Transport',
         confidence: 0.85
     },
     {
         label: 'bills-and-rent',
         match: /\b(rent|electricity|water|gas|broadband|internet|airtel|jio|bescom|bwssb)\b/i,
         type: 'Needs',
-        category: 'bills',
+        category: 'Bills',
         confidence: 0.85
     },
     {
         label: 'office-food',
         match: /\b(smartq|cafeteria|canteen)\b/i,
         type: 'Needs',
-        category: 'office food',
+        category: 'Office Food',
         confidence: 0.85
     },
     {
         label: 'food-delivery',
         match: /\b(zomato|swiggy|food\s+delivery|restaurant|cafe|coffee|pizza|burger)\b/i,
         type: 'Wants',
-        category: 'food delivery',
+        category: 'Food Delivery',
         confidence: 0.82
     },
     {
         label: 'shopping',
         match: /\b(amazon|flipkart|ekart|myntra|ajio|nykaa|mall|shopping)\b/i,
         type: 'Wants',
-        category: 'shopping',
+        category: 'Shopping',
         confidence: 0.78
     },
     {
         label: 'entertainment',
         match: /\b(movie|bookmyshow|netflix|prime|spotify|hotstar|sonyliv)\b/i,
         type: 'Wants',
-        category: 'entertainment',
+        category: 'Entertainment',
         confidence: 0.82
     }
 ];
