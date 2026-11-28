@@ -428,8 +428,8 @@ module.exports = function (app) {
                     dateRecieved: transactionDate,
                     userId: connection.userId,
                     source: 'Gmail',
-                    merchant: txn.merchant || 'unknown',
-                    vpa: txn.vpa || 'unknown',
+                    merchant: txn.merchant || txn.vpa || null,
+                    vpa: txn.vpa || null,
                     gmailMessageId: m.id,
                     transactionReferenceId: txn.referenceId,
                     bank: txn.bank,
@@ -438,10 +438,19 @@ module.exports = function (app) {
                 };
 
                 try {
-                    const alreadyExists = await Income.exists({
-                        userId: income.userId,
-                        gmailMessageId: income.gmailMessageId
-                    });
+                    const alreadyExists = await Income.findOneAndUpdate(
+                        {
+                            userId: income.userId,
+                            gmailMessageId: income.gmailMessageId
+                        },
+                        {
+                            $set: {
+                                merchant: income.merchant,
+                                vpa: income.vpa,
+                                description: income.description
+                            }
+                        }
+                    );
                     if (alreadyExists) {
                         skipped += 1;
                         continue;
@@ -465,8 +474,8 @@ module.exports = function (app) {
                 type: classification.type,
                 category: classification.category || 'others',
                 price: txn.amount,
-                merchant: txn.merchant || 'unknown',
-                vpa: txn.vpa || 'unknown',
+                merchant: txn.merchant || txn.vpa || null,
+                vpa: txn.vpa || null,
                 item: classification.category || 'others',
                 userId: connection.userId,
                 confidence: classification.confidence,
