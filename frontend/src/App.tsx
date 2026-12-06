@@ -20,6 +20,31 @@ const App: React.FC = () => {
       createTheme({
         palette: {
           mode: darkMode ? "dark" : "light",
+          primary: { main: darkMode ? "#818CF8" : "#4F46E5", light: darkMode ? "#A5B4FC" : "#818CF8", dark: darkMode ? "#6366F1" : "#3730A3", contrastText: darkMode ? "#111827" : "#FFFFFF" },
+          secondary: { main: darkMode ? "#A78BFA" : "#7C3AED" },
+          success: { main: darkMode ? "#34D399" : "#059669" },
+          warning: { main: darkMode ? "#FBBF24" : "#D97706" },
+          error: { main: darkMode ? "#F87171" : "#DC2626" },
+          background: darkMode ? { default: "#111827", paper: "#1F2937" } : { default: "#F6F7FB", paper: "#FFFFFF" },
+          text: darkMode ? { primary: "#F3F4F6", secondary: "#A1A1AA" } : { primary: "#172033", secondary: "#64748B" },
+          divider: darkMode ? "rgba(255,255,255,0.10)" : "#E5E7EB",
+        },
+        shape: { borderRadius: 10 },
+        typography: {
+          fontFamily: 'Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif',
+          button: { textTransform: "none", fontWeight: 650 },
+        },
+        components: {
+          MuiButton: {
+            styleOverrides: {
+              root: { minHeight: 40, borderRadius: 10, paddingInline: 16, boxShadow: "none", transition: "background-color 160ms ease, box-shadow 160ms ease, transform 160ms ease", '&:active': { transform: "translateY(1px)" } },
+              contained: { '&:hover': { boxShadow: darkMode ? "0 4px 12px rgba(0,0,0,0.28)" : "0 4px 12px rgba(79,70,229,0.22)" } },
+              sizeSmall: { minHeight: 34, paddingInline: 12, borderRadius: 9 },
+            },
+          },
+          MuiIconButton: { styleOverrides: { root: { borderRadius: 10 } } },
+          MuiPaper: { styleOverrides: { rounded: { borderRadius: 12 } } },
+          MuiOutlinedInput: { styleOverrides: { root: { borderRadius: 10 } } },
         },
         mixins: {
           toolbar: {

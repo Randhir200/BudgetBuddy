@@ -5,20 +5,24 @@ import {
   Toolbar,
   IconButton,
   Typography,
-  Switch,
   Button,
   CircularProgress,
   Tooltip,
+  useMediaQuery,
+  Box,
 } from "@mui/material";
 import MenuIcon from "@mui/icons-material/Menu";
 import MarkEmailReadIcon from "@mui/icons-material/MarkEmailRead";
 import SyncIcon from "@mui/icons-material/Sync";
-import LogoutIcon from "@mui/icons-material/Logout";
+import LightModeIcon from "@mui/icons-material/LightMode";
+import DarkModeIcon from "@mui/icons-material/DarkMode";
+import AccountCircleIcon from "@mui/icons-material/AccountCircle";
+import { useTheme } from '@mui/material/styles';
 import { useNavigate } from "react-router-dom";
 import { getGmailStatus, startGmailConnect, syncGmailNow } from "../../configs/apiClient";
 import { useSnackbar } from "notistack";
 
-const drawerWidth = 240;
+  const drawerWidth = 240;
 
 interface GmailStatus {
   connected: boolean;
@@ -30,7 +34,7 @@ interface GmailStatus {
 
 interface TopBarProps {
   open: boolean;
-  handleDrawerOpen: () => void;
+  handleDrawerToggle: () => void;
   onToggleDarkMode: () => void;
   darkMode: boolean;
 }
@@ -42,36 +46,35 @@ interface AppBarProps extends MuiAppBarProps {
 
 const AppBar = styled(MuiAppBar, {
   shouldForwardProp: (prop) => prop !== 'open',
-})<AppBarProps>(({ theme }) => ({
+})<AppBarProps>(({ theme, open }) => ({
   zIndex: theme.zIndex.drawer + 1,
   transition: theme.transitions.create(['width', 'margin'], {
     easing: theme.transitions.easing.sharp,
     duration: theme.transitions.duration.leavingScreen,
   }),
-  variants: [
-    {
-      props: ({ open }) => open,
-      style: {
-        marginLeft: drawerWidth,
-        width: `calc(100% - ${drawerWidth}px)`,
-        transition: theme.transitions.create(['width', 'margin'], {
-          easing: theme.transitions.easing.sharp,
-          duration: theme.transitions.duration.enteringScreen,
-        }),
-      },
-    },
-  ],
+  [theme.breakpoints.up('md')]: open ? {
+    marginLeft: drawerWidth,
+    width: `calc(100% - ${drawerWidth}px)`,
+    transition: theme.transitions.create(['width', 'margin'], {
+      easing: theme.transitions.easing.sharp,
+      duration: theme.transitions.duration.enteringScreen,
+    }),
+  } : {},
 }));
 
 
 const TopBar: React.FC<TopBarProps> = ({
   open,
-  handleDrawerOpen,
+  handleDrawerToggle,
   darkMode,
   onToggleDarkMode
 }) => {
   const navigate = useNavigate();
   const { enqueueSnackbar } = useSnackbar();
+  const theme = useTheme();
+  const compact = useMediaQuery(theme.breakpoints.down('sm'));
+  const mobile = useMediaQuery(theme.breakpoints.down('md'));
+  const email = localStorage.getItem('userEmail');
   const [gmailStatus, setGmailStatus] = useState<GmailStatus | null>(null);
   const [gmailLoading, setGmailLoading] = useState(false);
   const [gmailStatusLoading, setGmailStatusLoading] = useState(true);
@@ -134,25 +137,14 @@ const TopBar: React.FC<TopBarProps> = ({
 
   return (
     <AppBar position="fixed" open={open}>
-    <Toolbar sx={{display: "flex", justifyContent: "space-between"}}>
-      <IconButton
-        color="inherit"
-        aria-label="open drawer"
-        onClick={handleDrawerOpen}
-        edge="start"
-        sx={[
-          {
-            marginRight: 5,
-          },
-          open && { display: 'none' },
-        ]}
-      >
-        <MenuIcon />
-      </IconButton>
-      <Typography variant="h6" noWrap component="div">
-        BudgetBuddy
+    <Toolbar sx={{ display: "flex", justifyContent: "space-between", minHeight: '60px !important', px: { xs: 1, sm: 2.5 }, position: 'relative' }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', minWidth: 40, zIndex: 1 }}>
+        {(mobile || !open) && <IconButton color="inherit" aria-label={open && mobile ? 'Close navigation' : 'Open navigation'} aria-expanded={mobile ? open : undefined} onClick={handleDrawerToggle} edge="start" sx={{ mr: 0.25, minWidth: 48, minHeight: 48, touchAction: 'manipulation' }}><MenuIcon /></IconButton>}
+      </Box>
+      <Typography variant={compact ? 'subtitle1' : 'h6'} noWrap component="div" sx={{ fontWeight: 800, letterSpacing: '-0.03em', position: { xs: 'absolute', sm: 'static' }, left: { xs: '50%', sm: 'auto' }, transform: { xs: 'translateX(-50%)', sm: 'none' }, whiteSpace: 'nowrap' }}>
+        Capital Care
       </Typography>
-      <Toolbar sx={{ gap: 1, minHeight: "auto !important" }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: { xs: 0, sm: 0.75 }, minWidth: 40, zIndex: 1 }}>
         <Tooltip title={gmailTooltip}>
           <span>
             <Button
@@ -168,15 +160,19 @@ const TopBar: React.FC<TopBarProps> = ({
               onClick={handleGmailClick}
               disabled={gmailLoading || gmailStatusLoading}
             >
-              {gmailStatusLoading ? "Gmail" : gmailStatus?.connected ? "Sync Gmail" : "Connect Gmail"}
+              {!compact && (gmailStatusLoading ? "Gmail" : gmailStatus?.connected ? "Sync Gmail" : "Connect Gmail")}
             </Button>
           </span>
         </Tooltip>
-        <IconButton color="inherit" onClick={handleLogout} aria-label="logout">
-          <LogoutIcon />
-        </IconButton>
-        <Switch sx={{float:"right"}} checked={darkMode} onChange={onToggleDarkMode} />
-      </Toolbar>
+        <Tooltip title={darkMode ? 'Switch to light mode' : 'Switch to dark mode'}>
+          <IconButton color="inherit" onClick={onToggleDarkMode} aria-label={darkMode ? 'Switch to light mode' : 'Switch to dark mode'} size="small">
+            {darkMode ? <DarkModeIcon /> : <LightModeIcon />}
+          </IconButton>
+        </Tooltip>
+        <Tooltip title={email ? `${email} · Log out` : 'Log out'}>
+          <IconButton color="inherit" onClick={handleLogout} aria-label="Log out" size="small"><AccountCircleIcon /></IconButton>
+        </Tooltip>
+      </Box>
     </Toolbar>
   </AppBar>
   );

@@ -1,10 +1,10 @@
 import axios from "axios";
-import { budgetBuddyApiUrl } from "./apiURLs";
+import { apiBaseUrl } from "./apiURLs";
 
 export const getAuthToken = () => localStorage.getItem("auth-token");
 
 export const apiClient = axios.create({
-  baseURL: budgetBuddyApiUrl,
+  baseURL: apiBaseUrl,
 });
 
 apiClient.interceptors.request.use((config) => {
@@ -16,14 +16,14 @@ apiClient.interceptors.request.use((config) => {
 });
 
 export const startGoogleLogin = () => {
-  window.location.href = `${budgetBuddyApiUrl}/auth/google/login`;
+  window.location.href = `${apiBaseUrl}/auth/google/login`;
 };
 
 export const startGmailConnect = () => {
   const token = getAuthToken();
   if (!token) return;
 
-  window.location.href = `${budgetBuddyApiUrl}/auth/google/connect?token=${encodeURIComponent(token)}`;
+  window.location.href = `${apiBaseUrl}/auth/google/connect?token=${encodeURIComponent(token)}`;
 };
 
 export const getGmailStatus = () => {

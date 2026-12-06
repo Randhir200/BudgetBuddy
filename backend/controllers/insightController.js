@@ -391,6 +391,17 @@ exports.dashboard = catchAsync(async (req, res) => {
         },
         budgetHealth: {
             status: totalIncome && totalExpense > totalIncome ? "Risk" : totalIncome && totalExpense > totalIncome * 0.8 ? "Watch" : "Good",
+            totalSpent: totalExpense,
+            incomeBenchmark: totalIncome,
+            remainingAmount: totalIncome - totalExpense,
+            usagePercent: totalIncome ? Number(((totalExpense / totalIncome) * 100).toFixed(1)) : null,
+            trigger: !totalIncome
+                ? "No income was recorded for this month, so spending cannot be compared with income."
+                : totalExpense > totalIncome
+                    ? "Expenses are higher than this month's recorded income."
+                    : totalExpense > totalIncome * 0.8
+                        ? "Expenses have used more than 80% of this month's recorded income."
+                        : "Expenses are below 80% of this month's recorded income.",
             message: totalIncome && totalExpense > totalIncome
                 ? "Spending is above income for this month."
                 : totalIncome && totalExpense > totalIncome * 0.8

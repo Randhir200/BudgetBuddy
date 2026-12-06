@@ -3,7 +3,9 @@ import { styled } from '@mui/material/styles';
 import {
   Box,
   CssBaseline,
+  useMediaQuery,
 } from '@mui/material';
+import { useTheme } from '@mui/material/styles';
 import SideMenu from './SideMenu';
 import TopBar from './TopBar';
 import MainContent from './MainContent';
@@ -26,13 +28,17 @@ interface DashboardLayoutProps {
 
 
 export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, onToggleDarkMode, darkMode }) => {
-  const [open, setOpen] = React.useState(false);
-  const handleDrawerOpen = () => {
-    setOpen(true);
+  const [desktopOpen, setDesktopOpen] = React.useState(false);
+  const [mobileOpen, setMobileOpen] = React.useState(false);
+  const theme = useTheme();
+  const mobile = useMediaQuery(theme.breakpoints.down('md'));
+  const handleDrawerToggle = () => {
+    if (mobile) setMobileOpen((current) => !current);
+    else setDesktopOpen((current) => !current);
   };
 
   const handleDrawerClose = () => {
-    setOpen(false);
+    setMobileOpen(false);
   };
 
   return (
@@ -41,15 +47,15 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, onTo
 
       {/* Topbar */}
       <TopBar onToggleDarkMode={onToggleDarkMode} darkMode={darkMode}
-        handleDrawerOpen={handleDrawerOpen} open={open} />
+        handleDrawerToggle={handleDrawerToggle} open={mobile ? mobileOpen : desktopOpen} />
 
       {/* SideMenu  */}
-      <SideMenu open={open} handleDrawerClose={handleDrawerClose} />
+      <SideMenu open={mobile ? mobileOpen : desktopOpen} handleDrawerClose={handleDrawerClose} handleDrawerToggle={handleDrawerToggle} />
 
       {/* Main Content */}
-      <Box component="main" sx={{ flexGrow: 1}}>
+      <Box component="main" sx={{ flexGrow: 1, minWidth: 0, width: '100%' }}>
         <DrawerHeader />
-        <MainContent >{children}</MainContent>
+        <MainContent mobile={mobile}>{children}</MainContent>
       </Box>
     </Box>
   );

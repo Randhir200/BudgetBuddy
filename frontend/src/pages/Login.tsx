@@ -15,7 +15,7 @@ const Login: React.FC = () => {
         <Stack spacing={3}>
           <Stack spacing={1}>
             <Typography variant="h5" fontWeight={700}>
-              BudgetBuddy
+              Capital Care
             </Typography>
             <Typography variant="body2" color="text.secondary">
               Sign in with Google to continue.

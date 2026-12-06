@@ -1,5 +1,5 @@
-# BudgetBuddy
-BudgetBuddy is a expense tracking application designed to help you monitor and manage your spending with ease. Built with a modern tech stack, this project leverages the strengths of HTML, CSS, JavaScript, React, Node.js, Express, MongoDB, and PostgreSQL to deliver a seamless and efficient user experience..
+# Capital Care
+Capital Care is a personal finance application for tracking income, expenses, and spending insights. It is built with React, Node.js, Express, and MongoDB.
 
 ## Features:
 

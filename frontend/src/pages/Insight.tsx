@@ -30,7 +30,7 @@ import MerchantAnalysis from '../components/Insight/MerchantAnalysis';
 
 echarts.use([TitleComponent, TooltipComponent, GridComponent, LegendComponent, PieChart, BarChart, LineChart, CanvasRenderer]);
 
-const palette = ['#2563eb', '#16a34a', '#f59e0b', '#dc2626', '#7c3aed', '#0891b2', '#db2777', '#65a30d'];
+const palette = ['#4F46E5', '#059669', '#D97706', '#DC2626', '#7C3AED', '#0891B2', '#DB2777', '#65A30D'];
 const userId = localStorage.getItem('userId');
 
 function formatCurrency(value = 0) {
@@ -69,10 +69,13 @@ const Insight: React.FC = () => {
     display: 'block',
   });
   const panelSx = {
-    p: { xs: 1, sm: 1.5 },
-    borderRadius: 1,
+    p: { xs: 1.5, sm: 2 },
+    borderRadius: 2,
     minWidth: 0,
     overflow: 'hidden',
+    border: '1px solid',
+    borderColor: 'divider',
+    boxShadow: '0 3px 14px rgba(15, 23, 42, 0.04)',
   };
 
   useEffect(() => {
@@ -104,14 +107,14 @@ const Insight: React.FC = () => {
       value: formatCurrency(summary.totalExpense),
       delta: formatPercent(summary.expenseChangePercent),
       icon: <TrendingDownIcon />,
-      color: '#dc2626',
+      color: theme.palette.error.main,
     },
     {
       title: 'Net Savings',
       value: formatCurrency(summary.netSavings),
       delta: `${summary.savingsRate || 0}% rate`,
       icon: <SavingsIcon />,
-      color: '#2563eb',
+      color: theme.palette.primary.main,
     },
     // {
     //   title: 'Balance',
@@ -174,18 +177,20 @@ const Insight: React.FC = () => {
 
   const trendOptions = {
     backgroundColor: 'transparent',
-    color: ['#16a34a', '#f59e0b'],
+    color: [theme.palette.success.main, theme.palette.warning.main],
     tooltip: { trigger: 'axis' },
     legend: {
       top: 0,
-      right: 0,
+      left: isMobile ? 'center' : 'auto',
+      right: isMobile ? 'auto' : 0,
+      itemGap: isMobile ? 12 : 16,
       textStyle: { color: axisColor },
     },
-    grid: { left: isMobile ? 44 : 56, right: 12, top: 24, bottom: 44, containLabel: true },
+    grid: { left: isMobile ? 42 : 56, right: 12, top: isMobile ? 36 : 28, bottom: isMobile ? 38 : 44, containLabel: true },
     xAxis: {
       type: 'category',
       data: dailyTrend.map((item: any) => Number(String(item.date).slice(8, 10))),
-      axisLabel: { color: axisColor },
+      axisLabel: { color: axisColor, hideOverlap: true, margin: isMobile ? 8 : 10 },
       axisLine: { lineStyle: { color: axisColor } },
     },
     yAxis: {
@@ -221,15 +226,15 @@ const Insight: React.FC = () => {
   const selectedDayTotal = selectedTransactions?.reduce((sum: number, item: any) => sum + Number(item.amount || 0), 0) || 0;
 
   return (
-    <Box sx={{ p: { xs: 1, sm: 2 }, maxWidth: 1440, mx: 'auto', width: '100%', minWidth: 0, overflowX: 'hidden' }}>
-      <Stack spacing={2}>
+    <Box sx={{ px: { xs: 0, sm: 1 }, py: { xs: 0.5, sm: 1 }, maxWidth: 1440, mx: 'auto', width: '100%', minWidth: 0, overflowX: 'hidden' }}>
+      <Stack spacing={{ xs: 1.5, sm: 2.25 }}>
         <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, justifyContent: 'space-between', gap: 1.5 }}>
           <Box sx={{ minWidth: 0 }}>
-            <Typography variant={isMobile ? 'h6' : 'h5'} sx={{ fontWeight: 700 }}>
-              Insight
+            <Typography variant={isMobile ? 'h5' : 'h4'} sx={{ fontWeight: 800, letterSpacing: '-0.03em' }}>
+              Overview
             </Typography>
             <Typography variant="body2" color="text.secondary">
-              Track spending patterns, review confidence, and month-over-month movement.
+              Your spending at a glance. Choose a month to explore the details.
             </Typography>
           </Box>
           <LocalizationProvider dateAdapter={AdapterDateFns}>
@@ -250,14 +255,14 @@ const Insight: React.FC = () => {
         {dashboardLoading && <LinearProgress />}
         {dashboardError && <Alert severity="error">{dashboardError}</Alert>}
 
-        <Grid container spacing={1.5} sx={{ minWidth: 0 }}>
+        <Grid container spacing={{ xs: 1.25, sm: 1.5 }} sx={{ minWidth: 0, width: '100%', m: 0 }}>
           {metricCards.map((card) => (
-            <Grid item xs={12} sm={6} lg={3} key={card.title} sx={{ minWidth: 0 }}>
-              <Paper sx={{ ...panelSx, height: '100%' }}>
+            <Grid item xs={12} sm={6} lg={3} key={card.title} sx={{ minWidth: 0, display: 'flex' }}>
+              <Paper sx={{ ...panelSx, width: '100%', minWidth: 0, minHeight: { xs: 120, sm: 132 }, display: 'flex', alignItems: 'center' }}>
                 <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1}>
                   <Box sx={{ minWidth: 0 }}>
                     <Typography variant="body2" color="text.secondary">{card.title}</Typography>
-                    <Typography sx={{ fontSize: { xs: '1.2rem', sm: '1.45rem' }, fontWeight: 800, color: card.color, overflowWrap: 'anywhere' }}>
+                <Typography sx={{ fontSize: { xs: '1.35rem', sm: '1.65rem' }, fontWeight: 800, color: card.color, overflowWrap: 'anywhere', letterSpacing: '-0.02em' }}>
                       {card.value}
                     </Typography>
                     <Typography variant="caption" color="text.secondary">{card.delta}</Typography>
@@ -269,14 +274,15 @@ const Insight: React.FC = () => {
           ))}
         </Grid>
 
-        <Grid container spacing={1.5} sx={{ minWidth: 0 }}>
-          <Grid item xs={12} md={8} sx={{ minWidth: 0 }}>
-            <Paper sx={{ ...panelSx, height: '100%' }}>
-              <Typography sx={{ fontWeight: 700, mb: 1 }}>Daily Transaction Trend</Typography>
+        <Grid container spacing={{ xs: 1.25, sm: 1.5 }} sx={{ minWidth: 0, width: '100%', m: 0 }}>
+          <Grid item xs={12} md={8} sx={{ minWidth: 0, display: 'flex' }}>
+            <Paper sx={{ ...panelSx, width: '100%', minWidth: 0, height: '100%' }}>
+              <Typography variant="subtitle1" sx={{ fontWeight: 750 }}>Daily transaction trend</Typography>
+              <Typography variant="caption" color="text.secondary">Tap a day on the chart to view its transactions.</Typography>
               <ReactEChartsCore
                 echarts={echarts}
                 option={trendOptions}
-                style={chartStyle(isMobile ? 240 : 340)}
+                style={chartStyle(isMobile ? 220 : 340)}
                 onEvents={{
                   click: (params: any) => {
                     const matched = dailyTrend.find((item: any) => String(Number(String(item.date).slice(8, 10))) === String(params.name));
@@ -328,9 +334,9 @@ const Insight: React.FC = () => {
               </Box>
             </Paper>
           </Grid>
-          <Grid item xs={12} md={4} sx={{ minWidth: 0 }}>
-            <Paper sx={{ ...panelSx, height: '100%' }}>
-              <Typography sx={{ fontWeight: 700, mb: 1 }}>Budget Health</Typography>
+          <Grid item xs={12} md={4} sx={{ minWidth: 0, display: 'flex' }}>
+            <Paper sx={{ ...panelSx, width: '100%', minWidth: 0, height: '100%' }}>
+              <Typography variant="subtitle1" sx={{ fontWeight: 750, mb: 1 }}>Budget health</Typography>
               <Stack spacing={1.25}>
                 <Chip
                   icon={budgetHealth?.status === 'Risk' ? <WarningAmberIcon /> : <InsightsIcon />}
@@ -338,48 +344,45 @@ const Insight: React.FC = () => {
                   color={budgetHealth?.status === 'Risk' ? 'error' : budgetHealth?.status === 'Watch' ? 'warning' : 'success'}
                   sx={{ alignSelf: 'flex-start' }}
                 />
-                <Typography variant="body2" color="text.secondary">{budgetHealth?.message || 'No budget signal yet.'}</Typography>
-                <Box>
-                  <Typography variant="body2" sx={{ fontWeight: 700, mb: 0.75 }}>Review Status</Typography>
-                  <Stack spacing={0.75}>
-                    {reviewStatus.map((item: any) => (
-                      <Box key={item.label} sx={{ display: 'flex', justifyContent: 'space-between', gap: 1 }}>
-                        <Typography variant="body2">{item.label}</Typography>
-                        <Typography variant="body2" sx={{ fontWeight: 700 }}>{item.count}</Typography>
-                      </Box>
-                    ))}
-                  </Stack>
+                <Typography variant="body2" color="text.secondary">Spending compared with income recorded this month.</Typography>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1 }}>
+                  <Typography variant="body2" color="text.secondary">Spent</Typography>
+                  <Typography variant="body2" sx={{ fontWeight: 750 }}>{formatCurrency(budgetHealth?.totalSpent ?? summary.totalExpense)}</Typography>
                 </Box>
-                <Box>
-                  <Typography variant="body2" sx={{ fontWeight: 700 }}>Gmail Sync</Typography>
-                  <Typography variant="body2" color={gmailStatus?.lastError ? 'error.main' : 'text.secondary'}>
-                    {gmailStatus?.connected ? 'Connected' : 'Not connected'}
-                    {gmailStatus?.lastSyncedAtSeconds ? ` · ${new Date(gmailStatus.lastSyncedAtSeconds * 1000).toLocaleString()}` : ''}
-                  </Typography>
+                <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1 }}>
+                  <Typography variant="body2" color="text.secondary">Income benchmark</Typography>
+                  <Typography variant="body2" sx={{ fontWeight: 750 }}>{formatCurrency(budgetHealth?.incomeBenchmark ?? summary.totalIncome)}</Typography>
                 </Box>
+                {budgetHealth?.usagePercent !== null && budgetHealth?.usagePercent !== undefined && (
+                  <Box>
+                    <LinearProgress variant="determinate" value={Math.min(Number(budgetHealth.usagePercent), 100)} color={budgetHealth.status === 'Risk' ? 'error' : budgetHealth.status === 'Watch' ? 'warning' : 'success'} sx={{ height: 8, borderRadius: 99, bgcolor: 'action.hover' }} />
+                    <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>{budgetHealth.usagePercent}% of recorded income · {formatCurrency(budgetHealth.remainingAmount)} remaining</Typography>
+                  </Box>
+                )}
+                <Typography variant="caption" color="text.secondary">{budgetHealth?.trigger || budgetHealth?.message || 'No income benchmark available.'}</Typography>
               </Stack>
             </Paper>
           </Grid>
         </Grid>
 
-        <Grid container spacing={1.5} sx={{ minWidth: 0 }}>
-          <Grid item xs={12} md={5} sx={{ minWidth: 0 }}>
-            <Paper sx={panelSx}>
-              <Typography sx={{ fontWeight: 700, mb: 1 }}>Expenses by Type</Typography>
+        <Grid container spacing={{ xs: 1.25, sm: 1.5 }} sx={{ minWidth: 0, width: '100%', m: 0 }}>
+          <Grid item xs={12} md={5} sx={{ minWidth: 0, display: 'flex' }}>
+            <Paper sx={{ ...panelSx, width: '100%', minWidth: 0 }}>
+              <Typography variant="subtitle1" sx={{ fontWeight: 750, mb: 1 }}>Expenses by type</Typography>
               <ReactEChartsCore echarts={echarts} option={pieOptions} style={chartStyle(isMobile ? 260 : 380)} />
             </Paper>
           </Grid>
-          <Grid item xs={12} md={7} sx={{ minWidth: 0 }}>
-            <Paper sx={panelSx}>
-              <Typography sx={{ fontWeight: 700, mb: 1 }}>Top Categories</Typography>
+          <Grid item xs={12} md={7} sx={{ minWidth: 0, display: 'flex' }}>
+            <Paper sx={{ ...panelSx, width: '100%', minWidth: 0 }}>
+              <Typography variant="subtitle1" sx={{ fontWeight: 750, mb: 1 }}>Top categories</Typography>
               <ReactEChartsCore echarts={echarts} option={categoryOptions} style={chartStyle(isMobile ? 280 : 380)} />
             </Paper>
           </Grid>
         </Grid>
 
-        <Grid container spacing={1.5} sx={{ minWidth: 0 }}>
-          <Grid item xs={12} md={6} sx={{ minWidth: 0 }}>
-            <Paper sx={{ ...panelSx, height: '100%' }}>
+        <Grid container spacing={{ xs: 1.25, sm: 1.5 }} sx={{ minWidth: 0, width: '100%', m: 0 }}>
+          <Grid item xs={12} md={4} sx={{ minWidth: 0, display: 'flex' }}>
+            <Paper sx={{ ...panelSx, width: '100%', minWidth: 0, height: '100%' }}>
               <Typography sx={{ fontWeight: 700, mb: 1 }}>Top Merchants</Typography>
               <Stack spacing={1}>
                 {topMerchants.length ? topMerchants.map((merchant: any, index: number) => (
@@ -392,8 +395,8 @@ const Insight: React.FC = () => {
               </Stack>
             </Paper>
           </Grid>
-          <Grid item xs={12} md={6} sx={{ minWidth: 0 }}>
-            <Paper sx={{ ...panelSx, height: '100%', bgcolor: panelBg }}>
+          <Grid item xs={12} md={4} sx={{ minWidth: 0, display: 'flex' }}>
+            <Paper sx={{ ...panelSx, width: '100%', minWidth: 0, height: '100%', bgcolor: panelBg }}>
               <Typography sx={{ fontWeight: 700, mb: 1 }}>Actionable Insights</Typography>
               <Stack spacing={1}>
                 {insights.length ? insights.map((item: any, index: number) => (
@@ -401,6 +404,32 @@ const Insight: React.FC = () => {
                     {item.message}
                   </Alert>
                 )) : <Alert severity="info">Not enough data yet. Add or sync more transactions to generate insights.</Alert>}
+              </Stack>
+            </Paper>
+          </Grid>
+          <Grid item xs={12} md={4} sx={{ minWidth: 0, display: 'flex' }}>
+            <Paper sx={{ ...panelSx, width: '100%', minWidth: 0, height: '100%' }}>
+              <Typography sx={{ fontWeight: 700, mb: 1 }}>Activity</Typography>
+              <Stack spacing={1.5}>
+                <Box>
+                  <Typography variant="body2" sx={{ fontWeight: 700 }}>Gmail sync</Typography>
+                  <Typography variant="body2" color={gmailStatus?.lastError ? 'error.main' : 'text.secondary'}>
+                    {gmailStatus?.connected ? 'Connected' : 'Not connected'}
+                    {gmailStatus?.lastSyncedAtSeconds ? ` · Synced ${new Date(gmailStatus.lastSyncedAtSeconds * 1000).toLocaleString()}` : ''}
+                    {gmailStatus?.lastError ? ` · ${gmailStatus.lastError}` : ''}
+                  </Typography>
+                </Box>
+                <Box>
+                  <Typography variant="body2" sx={{ fontWeight: 700, mb: 0.5 }}>Transaction review</Typography>
+                  <Stack spacing={0.4}>
+                    {reviewStatus.map((item: any) => (
+                      <Box key={item.label} sx={{ display: 'flex', justifyContent: 'space-between', gap: 1 }}>
+                        <Typography variant="body2" color="text.secondary">{item.label}</Typography>
+                        <Typography variant="body2" sx={{ fontWeight: 700 }}>{item.count}</Typography>
+                      </Box>
+                    ))}
+                  </Stack>
+                </Box>
               </Stack>
             </Paper>
           </Grid>

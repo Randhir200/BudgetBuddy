@@ -5,26 +5,35 @@ import { LineChart } from 'echarts/charts';
 import { GridComponent, LegendComponent, TitleComponent, TooltipComponent } from 'echarts/components';
 import { CanvasRenderer } from 'echarts/renderers';
 import {
+  Avatar,
   Box,
-  Paper,
-  Stack,
-  Typography,
+  Chip,
   LinearProgress,
   Alert,
-  useTheme,
-  useMediaQuery,
-  Chip,
-  Grid,
   Autocomplete,
-  TextField,
-  Tabs,
+  Divider,
+  Grid,
+  Paper,
+  Stack,
   Tab,
+  Tabs,
+  TextField,
+  Tooltip,
+  Typography,
+  useMediaQuery,
+  useTheme,
 } from '@mui/material';
 import { LocalizationProvider, DesktopDatePicker } from '@mui/x-date-pickers';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchMerchantAnalysis } from '../../ReduxToolkit/slices/insightSlice';
 import { AppDispatch, RootState } from '../../ReduxToolkit/store';
+import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined';
+import CalendarMonthOutlinedIcon from '@mui/icons-material/CalendarMonthOutlined';
+import ReceiptLongOutlinedIcon from '@mui/icons-material/ReceiptLongOutlined';
+import TrendingUpOutlinedIcon from '@mui/icons-material/TrendingUpOutlined';
+import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
+import CategoryOutlinedIcon from '@mui/icons-material/CategoryOutlined';
 
 echarts.use([TitleComponent, TooltipComponent, GridComponent, LegendComponent, LineChart, CanvasRenderer]);
 
@@ -83,108 +92,382 @@ const MerchantAnalysis: React.FC<MerchantAnalysisProps> = ({ topMerchants = [], 
 
   const chartOptions = useMemo(() => {
     const data = merchantAnalysis?.monthlyTrend || [];
-    return data.length === 0
-      ? {}
-      : {
-          backgroundColor: 'transparent',
-          tooltip: { trigger: 'axis' },
-          xAxis: { type: 'category', data: data.map((d: any) => d.month), axisLine: { lineStyle: { color: theme.palette.text.secondary } } },
-          yAxis: { type: 'value', axisLine: { lineStyle: { color: theme.palette.text.secondary } } },
-          series: [{ type: 'line', data: data.map((d: any) => d.amount), smooth: true }],
-        };
-  }, [merchantAnalysis, theme]);
+    if (!data.length) return {};
 
-  if (!hasAnyMerchant) return <Paper sx={{ p: 2 }}> <Typography color="text.secondary">No merchant data available.</Typography> </Paper>;
+    return {
+      backgroundColor: 'transparent',
+      animationDuration: 500,
+      tooltip: {
+        trigger: 'axis',
+        backgroundColor: theme.palette.background.paper,
+        borderColor: theme.palette.divider,
+        textStyle: { color: theme.palette.text.primary },
+        valueFormatter: (value: number) => formatCurrency(value),
+      },
+      grid: {
+        left: isMobile ? 52 : 64,
+        right: 16,
+        top: 24,
+        bottom: 32,
+        containLabel: false,
+      },
+      xAxis: {
+        type: 'category',
+        boundaryGap: false,
+        data: data.map((d: any) => {
+          const [year, month] = d.month.split('-');
+          return new Date(Number(year), Number(month) - 1).toLocaleDateString('en-IN', { month: 'short', year: '2-digit' });
+        }),
+        axisTick: { show: false },
+        axisLine: { lineStyle: { color: theme.palette.divider } },
+        axisLabel: { color: theme.palette.text.secondary, margin: 12 },
+      },
+      yAxis: {
+        type: 'value',
+        axisTick: { show: false },
+        axisLine: { show: false },
+        axisLabel: {
+          color: theme.palette.text.secondary,
+          formatter: (value: number) => value >= 1000 ? `₹${Math.round(value / 1000)}k` : `₹${value}`,
+        },
+        splitLine: { lineStyle: { color: theme.palette.divider, type: 'dashed' } },
+      },
+      series: [{
+        name: 'Spend',
+        type: 'line',
+        data: data.map((d: any) => d.amount),
+        smooth: 0.35,
+        symbol: 'circle',
+        symbolSize: 8,
+        showSymbol: data.length < 8,
+        lineStyle: { width: 3, color: theme.palette.primary.main },
+        itemStyle: { color: theme.palette.primary.main, borderWidth: 2, borderColor: theme.palette.background.paper },
+        areaStyle: {
+          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+            { offset: 0, color: theme.palette.mode === 'dark' ? 'rgba(129, 140, 248, 0.30)' : 'rgba(79, 70, 229, 0.22)' },
+            { offset: 1, color: theme.palette.mode === 'dark' ? 'rgba(129, 140, 248, 0.02)' : 'rgba(79, 70, 229, 0.01)' },
+          ]),
+        },
+      }],
+    };
+  }, [merchantAnalysis, theme, isMobile]);
+
+  if (!hasAnyMerchant) {
+    return (
+      <Paper
+        elevation={0}
+        sx={{
+          p: { xs: 3, sm: 4 },
+          borderRadius: 3,
+          border: '1px solid',
+          borderColor: 'divider',
+          textAlign: 'center',
+        }}
+      >
+        <Avatar sx={{ mx: 'auto', mb: 1.5, bgcolor: 'primary.main', width: 48, height: 48 }}>
+          <StorefrontOutlinedIcon />
+        </Avatar>
+        <Typography sx={{ fontWeight: 800 }}>No merchant data yet</Typography>
+        <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+          Expenses with merchant information will appear here.
+        </Typography>
+      </Paper>
+    );
+  }
+
+  const selectedTotal = tabValue === 0 ? merchantAnalysis?.monthlyTotal : merchantAnalysis?.allTimeTotal;
+  const selectedCount = tabValue === 0 ? merchantAnalysis?.monthlyCount : merchantAnalysis?.allTimeCount;
+  const averageTransaction = (Number(selectedTotal) || 0) / (Number(selectedCount) || 1);
+  const categoryMax = Math.max(...(merchantAnalysis?.categories?.map((category: any) => Number(category.amount) || 0) || [0]), 1);
 
   return (
-    <Paper sx={{ p: { xs: 1, sm: 1.5 }, borderRadius: 1, overflow: 'hidden' }}>
-      <Stack spacing={2}>
-        <Box>
-          <Typography sx={{ fontWeight: 700, mb: 1.5 }}>Merchant Analysis</Typography>
-          <Tabs value={tabValue} onChange={(_, v) => setTabValue(v)} sx={{ borderBottom: 1, borderColor: 'divider' }}>
-            <Tab label="Current Month" value={0} />
-            <Tab label="All Time" value={1} />
+    <Paper
+      elevation={0}
+      sx={{
+        p: { xs: 1.5, sm: 2.5 },
+        borderRadius: 3,
+        border: '1px solid',
+        borderColor: 'divider',
+        overflow: 'hidden',
+        background: (theme) => theme.palette.mode === 'dark'
+          ? 'linear-gradient(145deg, rgba(30,41,59,.72), rgba(15,23,42,.92))'
+          : 'linear-gradient(145deg, #ffffff 0%, #f8fafc 100%)',
+      }}
+    >
+      <Stack spacing={2.5}>
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: { xs: '1fr', md: '1fr auto' },
+            gap: 2,
+            alignItems: 'center',
+          }}
+        >
+          <Box>
+            <Typography variant="overline" color="primary" sx={{ fontWeight: 800, letterSpacing: 1.2 }}>
+              Spending intelligence
+            </Typography>
+            <Typography variant="h5" sx={{ fontWeight: 850, letterSpacing: -0.4 }}>
+              Merchant analysis
+            </Typography>
+          </Box>
+
+          <Tabs
+            value={tabValue}
+            onChange={(_, value) => setTabValue(value)}
+            variant="scrollable"
+            scrollButtons="auto"
+            sx={{
+              minHeight: 40,
+              p: 0.5,
+              borderRadius: 2,
+              bgcolor: 'action.hover',
+              '& .MuiTabs-indicator': { display: 'none' },
+              '& .MuiTab-root': {
+                minHeight: 32,
+                px: 2,
+                borderRadius: 1.5,
+                textTransform: 'none',
+                fontWeight: 700,
+              },
+              '& .Mui-selected': {
+                bgcolor: 'background.paper',
+                color: 'text.primary',
+                boxShadow: 1,
+              },
+            }}
+          >
+            <Tab label="This month" value={0} disableRipple />
+            <Tab label="All time" value={1} disableRipple />
           </Tabs>
         </Box>
 
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 1.5 }}>
-          <Autocomplete size="small" options={merchantList} value={selectedMerchant || null} onChange={(_, v) => setSelectedMerchant(v || '')} renderInput={(params) => <TextField {...params} label="Select Merchant" />} />
+        <Box
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: { xs: '1fr', sm: 'minmax(220px, 1fr) 220px' },
+            gap: 1.5,
+          }}
+        >
+          <Autocomplete
+            size="small"
+            options={merchantList}
+            value={selectedMerchant || null}
+            onChange={(_, value) => setSelectedMerchant(value || '')}
+            popupIcon={<SearchOutlinedIcon fontSize="small" />}
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                label="Merchant"
+                placeholder="Search merchant"
+                InputProps={{
+                  ...params.InputProps,
+                  startAdornment: (
+                    <Box sx={{ mr: 0.5, ml: 0.25, display: 'flex', color: 'text.secondary' }}>
+                      <StorefrontOutlinedIcon fontSize="small" />
+                    </Box>
+                  ),
+                }}
+              />
+            )}
+          />
+
           {tabValue === 0 && (
             <LocalizationProvider dateAdapter={AdapterDateFns}>
-              <DesktopDatePicker views={[ 'year', 'month' ]} openTo="month" label="Month" value={selectedMonth} onChange={(v) => v && setSelectedMonth(v)} slotProps={{ textField: { size: 'small', fullWidth: true } }} />
+              <DesktopDatePicker
+                views={['year', 'month']}
+                openTo="month"
+                label="Month"
+                value={selectedMonth}
+                onChange={(value) => value && setSelectedMonth(value)}
+                slotProps={{
+                  textField: {
+                    size: 'small',
+                    fullWidth: true,
+                    InputProps: {
+                      startAdornment: <CalendarMonthOutlinedIcon sx={{ mr: 1, color: 'text.secondary' }} fontSize="small" />,
+                    },
+                  },
+                }}
+              />
             </LocalizationProvider>
           )}
         </Box>
 
-        {merchantAnalysisLoading && <LinearProgress />}
+        {merchantAnalysisLoading && <LinearProgress sx={{ borderRadius: 99 }} />}
         {merchantAnalysisError && <Alert severity="error">{merchantAnalysisError}</Alert>}
-        {!merchantList.length && (
-          <Alert severity="info">
-            {tabValue === 0 ? 'No merchant transactions found for this month. Switch to All Time to analyze older merchants.' : 'No all-time merchant transactions found yet.'}
-          </Alert>
-        )}
 
         {selectedMerchant && merchantAnalysis && (
           <>
-            <Grid container spacing={1.5}>
-              <Grid item xs={12} sm={4}>
-                <Paper sx={{ p: 1.5 }}>
-                  <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>{tabValue === 0 ? 'This Month' : 'All Time'} Total</Typography>
-                  <Typography sx={{ fontSize: '1.25rem', fontWeight: 800 }}>{formatCurrency(tabValue === 0 ? merchantAnalysis.monthlyTotal : merchantAnalysis.allTimeTotal)}</Typography>
+            <Grid container spacing={{ xs: 1.25, sm: 1.5 }} sx={{ width: '100%', m: 0, minWidth: 0 }}>
+              {[
+                {
+                  label: tabValue === 0 ? 'This month' : 'All-time spend',
+                  value: formatCurrency(selectedTotal),
+                  icon: <TrendingUpOutlinedIcon />,
+                  color: '#2563eb',
+                  bg: 'rgba(37,99,235,.10)',
+                },
+                {
+                  label: 'Transactions',
+                  value: String(selectedCount || 0),
+                  icon: <ReceiptLongOutlinedIcon />,
+                  color: '#7c3aed',
+                  bg: 'rgba(124,58,237,.10)',
+                },
+                {
+                  label: 'Average spend',
+                  value: formatCurrency(averageTransaction),
+                  icon: <StorefrontOutlinedIcon />,
+                  color: '#059669',
+                  bg: 'rgba(5,150,105,.10)',
+                },
+              ].map((metric) => (
+                  <Grid item xs={12} sm={4} key={metric.label} sx={{ display: 'flex', minWidth: 0 }}>
+                  <Paper
+                    elevation={0}
+                    sx={{
+                      height: '100%',
+                      width: '100%',
+                      minWidth: 0,
+                      p: 1.75,
+                      borderRadius: 2.5,
+                      border: '1px solid',
+                      borderColor: 'divider',
+                      bgcolor: 'background.paper',
+                    }}
+                  >
+                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
+                      <Avatar variant="rounded" sx={{ width: 38, height: 38, bgcolor: metric.bg, color: metric.color }}>
+                        {metric.icon}
+                      </Avatar>
+                      <Typography variant="caption" color="text.secondary" sx={{ textAlign: 'right' }}>
+                        {metric.label}
+                      </Typography>
+                    </Box>
+                    <Typography variant="h5" sx={{ mt: 1.5, fontWeight: 850, letterSpacing: -0.5 }}>
+                      {metric.value}
+                    </Typography>
+                  </Paper>
+                </Grid>
+              ))}
+            </Grid>
+
+            <Grid container spacing={{ xs: 1.25, sm: 1.5 }} sx={{ width: '100%', m: 0, minWidth: 0 }}>
+              <Grid item xs={12} lg={8} sx={{ display: 'flex', minWidth: 0 }}>
+                <Paper elevation={0} sx={{ p: { xs: 1.5, sm: 2 }, width: '100%', minWidth: 0, height: '100%', borderRadius: 2.5, border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper' }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
+                    <Box>
+                      <Typography sx={{ fontWeight: 800 }}>Spend trend</Typography>
+                      <Typography variant="caption" color="text.secondary">Monthly spending history</Typography>
+                    </Box>
+                    <Chip label={selectedMerchant} size="small" variant="outlined" sx={{ maxWidth: { xs: 130, sm: 220 } }} />
+                  </Box>
+                  {merchantAnalysis.monthlyTrend?.length > 0 ? (
+                    <ReactEChartsCore echarts={echarts} option={chartOptions} style={{ width: '100%', height: isMobile ? 220 : 280 }} />
+                  ) : (
+                    <Box sx={{ height: isMobile ? 220 : 280, display: 'grid', placeItems: 'center' }}>
+                      <Typography variant="body2" color="text.secondary">No trend data available</Typography>
+                    </Box>
+                  )}
                 </Paper>
               </Grid>
-              <Grid item xs={12} sm={4}>
-                <Paper sx={{ p: 1.5 }}>
-                  <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>{tabValue === 0 ? 'This Month' : 'All Time'} Transactions</Typography>
-                  <Typography sx={{ fontSize: '1.25rem', fontWeight: 800 }}>{tabValue === 0 ? merchantAnalysis.monthlyCount : merchantAnalysis.allTimeCount}</Typography>
-                </Paper>
-              </Grid>
-              <Grid item xs={12} sm={4}>
-                <Paper sx={{ p: 1.5 }}>
-                  <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>Average Transaction</Typography>
-                  <Typography sx={{ fontSize: '1.25rem', fontWeight: 800 }}>{formatCurrency(((tabValue === 0 ? merchantAnalysis.monthlyTotal : merchantAnalysis.allTimeTotal) || 0) / ((tabValue === 0 ? merchantAnalysis.monthlyCount : merchantAnalysis.allTimeCount) || 1))}</Typography>
+
+              <Grid item xs={12} lg={4} sx={{ display: 'flex', minWidth: 0 }}>
+                <Paper elevation={0} sx={{ p: 2, width: '100%', minWidth: 0, height: '100%', borderRadius: 2.5, border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper' }}>
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
+                    <CategoryOutlinedIcon fontSize="small" color="primary" />
+                    <Typography sx={{ fontWeight: 800 }}>Top categories</Typography>
+                  </Box>
+                  {merchantAnalysis.categories?.length > 0 ? (
+                    <Stack spacing={1.5}>
+                      {merchantAnalysis.categories.slice(0, 5).map((category: any) => (
+                        <Box key={category.category || category.name}>
+                          <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1, mb: 0.5 }}>
+                            <Box sx={{ minWidth: 0 }}>
+                              <Typography variant="body2" sx={{ fontWeight: 700 }} noWrap>
+                                {category.category || category.name}
+                              </Typography>
+                              <Typography variant="caption" color="text.secondary">
+                                {category.count} transaction{category.count !== 1 ? 's' : ''}
+                              </Typography>
+                            </Box>
+                            <Typography variant="body2" sx={{ fontWeight: 800, whiteSpace: 'nowrap' }}>
+                              {formatCurrency(category.amount)}
+                            </Typography>
+                          </Box>
+                          <Box sx={{ height: 6, borderRadius: 99, bgcolor: 'action.hover', overflow: 'hidden' }}>
+                            <Box
+                              sx={{
+                                height: '100%',
+                                width: `${Math.max(8, (Number(category.amount) / categoryMax) * 100)}%`,
+                                borderRadius: 99,
+                                bgcolor: 'primary.main',
+                              }}
+                            />
+                          </Box>
+                        </Box>
+                      ))}
+                    </Stack>
+                  ) : (
+                    <Typography variant="body2" color="text.secondary">No category data</Typography>
+                  )}
                 </Paper>
               </Grid>
             </Grid>
 
-            {merchantAnalysis.monthlyTrend?.length > 0 && (
-              <Box>
-                <Typography sx={{ fontWeight: 700, mb: 1 }}>Monthly Trend</Typography>
-                <ReactEChartsCore echarts={echarts} option={chartOptions} style={{ width: '100%', height: isMobile ? 240 : 320 }} />
+            <Paper elevation={0} sx={{ borderRadius: 2.5, border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper', overflow: 'hidden' }}>
+              <Box sx={{ px: 2, py: 1.5, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
+                <Box>
+                  <Typography sx={{ fontWeight: 800 }}>Recent transactions</Typography>
+                  <Typography variant="caption" color="text.secondary">
+                    {merchantAnalysis.transactions?.length || 0} matching transaction{merchantAnalysis.transactions?.length === 1 ? '' : 's'}
+                  </Typography>
+                </Box>
               </Box>
-            )}
-
-            {merchantAnalysis.categories?.length > 0 && (
-              <Box>
-                <Typography sx={{ fontWeight: 700, mb: 1 }}>Categories</Typography>
-                <Stack spacing={0.75}>
-                  {merchantAnalysis.categories.map((cat: any, i: number) => (
-                    <Box key={i} sx={{ display: 'flex', justifyContent: 'space-between', p: 1 }}>
-                      <Box>
-                        <Typography variant="body2" sx={{ fontWeight: 600 }}>{cat.category}</Typography>
-                        <Typography variant="caption" color="text.secondary">{cat.count} transaction{cat.count !== 1 ? 's' : ''}</Typography>
-                      </Box>
-                      <Typography sx={{ fontWeight: 700 }}>{formatCurrency(cat.amount)}</Typography>
+              <Divider />
+              <Stack sx={{ maxHeight: 340, overflowY: 'auto' }} divider={<Divider flexItem />}>
+                {merchantAnalysis.transactions?.length ? merchantAnalysis.transactions.map((transaction: any) => (
+                  <Box
+                    key={transaction.id}
+                    sx={{
+                      px: 2,
+                      py: 1.25,
+                      display: 'grid',
+                      gridTemplateColumns: { xs: '1fr auto', sm: '1fr 180px auto' },
+                      gap: 1.5,
+                      alignItems: 'center',
+                    }}
+                  >
+                    <Box sx={{ minWidth: 0 }}>
+                      <Typography variant="body2" sx={{ fontWeight: 800 }} noWrap>
+                        {transaction.item || transaction.category || 'Expense'}
+                      </Typography>
+                      <Typography variant="caption" color="text.secondary">
+                        {new Date(transaction.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                        {' · '}
+                        {new Date(transaction.date).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })}
+                      </Typography>
                     </Box>
-                  ))}
-                </Stack>
-              </Box>
-            )}
-
-            <Box>
-              <Typography sx={{ fontWeight: 700, mb: 1 }}>{tabValue === 0 ? 'This Month' : 'All Time'} Transactions ({merchantAnalysis.transactions?.length || 0})</Typography>
-              <Stack spacing={0.75} sx={{ maxHeight: 300, overflowY: 'auto', pr: 0.5 }}>
-                {merchantAnalysis.transactions?.map((txn: any) => (
-                  <Box key={txn.id} sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr auto', sm: '1fr auto' }, gap: 1, alignItems: 'center', borderTop: `1px solid ${theme.palette.divider}`, pt: 0.75 }}>
-                    <Box>
-                      <Typography sx={{ fontWeight: 700 }}>{txn.item || txn.category}</Typography>
-                      <Typography variant="caption" color="text.secondary">{new Date(txn.date).toLocaleString()}</Typography>
-                    </Box>
-                    <Chip label={formatCurrency(txn.amount)} size="small" />
+                    <Chip
+                      label={transaction.category || 'Others'}
+                      size="small"
+                      variant="outlined"
+                      sx={{ display: { xs: 'none', sm: 'flex' }, justifySelf: 'start', maxWidth: 170 }}
+                    />
+                    <Tooltip title="Transaction amount">
+                      <Typography sx={{ fontWeight: 850, color: 'error.main', whiteSpace: 'nowrap', justifySelf: 'end' }}>
+                        -{formatCurrency(transaction.amount)}
+                      </Typography>
+                    </Tooltip>
                   </Box>
-                ))}
+                )) : (
+                  <Box sx={{ p: 3, textAlign: 'center' }}>
+                    <Typography variant="body2" color="text.secondary">No matching transactions</Typography>
+                  </Box>
+                )}
               </Stack>
-            </Box>
+            </Paper>
           </>
         )}
       </Stack>
