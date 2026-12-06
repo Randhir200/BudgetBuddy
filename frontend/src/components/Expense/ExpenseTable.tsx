@@ -1,19 +1,25 @@
 import { memo, useEffect, useMemo, useState } from 'react';
 import {
+  Autocomplete,
   Box,
   Button,
+  Chip,
   Dialog,
   DialogActions,
   DialogContent,
   DialogTitle,
+  Divider,
   FormControl,
+  FormControlLabel,
   IconButton,
+  InputAdornment,
   InputLabel,
   LinearProgress,
   MenuItem,
   Paper,
   Select,
   Stack,
+  Switch,
   Table,
   TableBody,
   TableCell,
@@ -28,6 +34,7 @@ import {
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
+import CloseIcon from '@mui/icons-material/Close';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import SearchIcon from '@mui/icons-material/Search';
@@ -569,98 +576,296 @@ const CustomTable = () => {
         />
       </Paper>
 
-      <Dialog open={Boolean(editExpense)} onClose={() => setEditExpense(null)} fullWidth maxWidth="sm">
-        <DialogTitle>Edit Expense</DialogTitle>
-        <DialogContent>
-          <Stack spacing={2} sx={{ pt: 1 }}>
-            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr auto' }, gap: 1 }}>
-              <TextField
-                label="New type"
-                value={newTypeName}
-                onChange={(event) => setNewTypeName(event.target.value)}
-                size="small"
-                fullWidth
-              />
-              <Button
-                variant="outlined"
-                startIcon={<AddIcon />}
-                onClick={handleAddType}
-                disabled={!newTypeName.trim()}
-              >
-                Add Type
-              </Button>
+      <Dialog
+        open={Boolean(editExpense)}
+        onClose={() => setEditExpense(null)}
+        fullWidth
+        maxWidth="md"
+        PaperProps={{ sx: { borderRadius: 3, overflow: 'hidden' } }}
+      >
+        <DialogTitle sx={{ px: { xs: 2, sm: 3 }, py: 2 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2 }}>
+            <Box>
+              <Typography variant="h6" sx={{ fontWeight: 800, lineHeight: 1.2 }}>
+                Edit expense
+              </Typography>
+              <Typography variant="caption" color="text.secondary">
+                Update the transaction and classification
+              </Typography>
             </Box>
-            <FormControl fullWidth>
-              <InputLabel id="edit-type-label">Type</InputLabel>
-              <Select labelId="edit-type-label" name="type" label="Type" value={editForm.type} onChange={handleEditChange}>
-                {expenseTypes.map((item: any) => (
-                  <MenuItem key={item._id} value={item.type}>{item.type}</MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr auto' }, gap: 1 }}>
-              <TextField
-                label="New category"
-                value={newCategoryName}
-                onChange={(event) => setNewCategoryName(event.target.value)}
-                size="small"
-                fullWidth
-              />
-              <Button
-                variant="outlined"
-                startIcon={<AddIcon />}
-                onClick={handleAddCategory}
-                disabled={!newCategoryName.trim() || !editForm.type}
+            <IconButton aria-label="close edit expense" onClick={() => setEditExpense(null)}>
+              <CloseIcon />
+            </IconButton>
+          </Box>
+        </DialogTitle>
+
+        <Divider />
+
+        <DialogContent sx={{ p: { xs: 2, sm: 3 } }}>
+          {editExpense && (
+            <Stack spacing={2.5}>
+              <Box
+                sx={{
+                  display: 'grid',
+                  gridTemplateColumns: { xs: '1fr', sm: '1fr auto' },
+                  gap: 2,
+                  alignItems: 'center',
+                  p: 2,
+                  borderRadius: 2,
+                  border: '1px solid',
+                  borderColor: 'divider',
+                  bgcolor: 'action.hover',
+                }}
               >
-                Add Category
-              </Button>
-            </Box>
-            <FormControl fullWidth>
-              <InputLabel id="edit-category-label">Category</InputLabel>
-              <Select labelId="edit-category-label" name="category" label="Category" value={editForm.category} onChange={handleEditChange}>
-                {availableCategories.map((category: any) => (
-                  <MenuItem key={category._id || category.name} value={category.name}>{category.name}</MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-            <TextField label="Item" name="item" value={editForm.item} onChange={handleEditChange} fullWidth />
-            <TextField label="Price" name="price" type="number" value={editForm.price} onChange={handleEditChange} fullWidth />
-            {/* <TextField
-              label="Date"
-              name="createdAt"
-              type="date"
-              value={editForm.createdAt}
-              onChange={handleEditChange}
-              InputLabelProps={{ shrink: true }}
-              fullWidth
-            /> */}
-            <FormControl fullWidth>
-              <InputLabel id="payback-status-label">Payback</InputLabel>
-              <Select
-                labelId="payback-status-label"
-                name="payBackStatus"
-                label="Payback"
-                value={String(editForm.payBack.isPayback)}
-                onChange={handleEditChange}
+                <Box sx={{ minWidth: 0 }}>
+                  <Typography variant="caption" color="text.secondary">Merchant</Typography>
+                  <Typography variant="subtitle1" sx={{ fontWeight: 800 }} noWrap>
+                    {editExpense.merchant || editExpense.item || 'Unspecified merchant'}
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary">
+                    {editExpense.createdAt ? formatDate(editExpense.createdAt) : 'Date unavailable'}
+                  </Typography>
+                </Box>
+                <Stack direction="row" spacing={1} alignItems="center" justifyContent={{ xs: 'flex-start', sm: 'flex-end' }}>
+                  <Chip
+                    size="small"
+                    icon={getConfidenceIcon(getConfidenceMeta(editExpense).label, 'small')}
+                    label={getConfidenceMeta(editExpense).label}
+                    color={getConfidenceMeta(editExpense).color}
+                    variant="outlined"
+                  />
+                  {typeof editExpense.confidence === 'number' && (
+                    <Typography variant="caption" color="text.secondary">
+                      {Math.round(editExpense.confidence * 100)}% confidence
+                    </Typography>
+                  )}
+                </Stack>
+              </Box>
+
+              <Box>
+                <Typography variant="subtitle2" sx={{ mb: 1.25, fontWeight: 800 }}>
+                  Transaction details
+                </Typography>
+                <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>
+                  <TextField
+                    label="Item or description"
+                    name="item"
+                    value={editForm.item}
+                    onChange={handleEditChange}
+                    fullWidth
+                    size="small"
+                  />
+                  <TextField
+                    label="Amount"
+                    name="price"
+                    type="number"
+                    value={editForm.price}
+                    onChange={handleEditChange}
+                    fullWidth
+                    size="small"
+                    InputProps={{
+                      startAdornment: <InputAdornment position="start">₹</InputAdornment>,
+                      inputProps: { min: 0, step: '0.01' },
+                    }}
+                  />
+                </Box>
+              </Box>
+
+              <Divider />
+
+              <Box>
+                <Typography variant="subtitle2" sx={{ mb: 1.25, fontWeight: 800 }}>
+                  Classification
+                </Typography>
+                <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2 }}>
+                  <FormControl fullWidth size="small">
+                    <InputLabel id="edit-type-label">Expense type</InputLabel>
+                    <Select
+                      labelId="edit-type-label"
+                      name="type"
+                      label="Expense type"
+                      value={editForm.type}
+                      onChange={handleEditChange}
+                    >
+                      {expenseTypes.map((item: any) => (
+                        <MenuItem key={item._id} value={item.type}>{item.type}</MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
+
+                  <Autocomplete
+                    size="small"
+                    freeSolo
+                    options={availableCategories.map((category: any) => category.name)}
+                    value={editForm.category || null}
+                    inputValue={newCategoryName || editForm.category}
+                    onChange={(_, value) => {
+                      setEditForm((prev) => ({ ...prev, category: value || '' }));
+                      setNewCategoryName(value || '');
+                    }}
+                    onInputChange={(_, value, reason) => {
+                      if (reason === 'input' || reason === 'clear') {
+                        setNewCategoryName(value);
+                        setEditForm((prev) => ({ ...prev, category: value }));
+                      }
+                    }}
+                    renderInput={(params) => (
+                      <TextField
+                        {...params}
+                        label="Search category"
+                        placeholder="Search or type a category"
+                        InputProps={{
+                          ...params.InputProps,
+                          startAdornment: (
+                            <>
+                              <InputAdornment position="start">
+                                <SearchIcon fontSize="small" />
+                              </InputAdornment>
+                              {params.InputProps.startAdornment}
+                            </>
+                          ),
+                        }}
+                      />
+                    )}
+                    noOptionsText="No matching category"
+                  />
+                </Box>
+
+                <Box
+                  sx={{
+                    mt: 1.5,
+                    display: 'grid',
+                    gridTemplateColumns: { xs: '1fr', sm: '1fr auto' },
+                    gap: 1,
+                    alignItems: 'center',
+                  }}
+                >
+                  <TextField
+                    label="Add a new category"
+                    value={newCategoryName}
+                    onChange={(event) => setNewCategoryName(event.target.value)}
+                    size="small"
+                    fullWidth
+                    placeholder="Enter category name"
+                  />
+                  <Button
+                    variant="text"
+                    startIcon={<AddIcon />}
+                    onClick={handleAddCategory}
+                    disabled={!newCategoryName.trim() || !editForm.type}
+                    sx={{ whiteSpace: 'nowrap' }}
+                  >
+                    Add category
+                  </Button>
+                </Box>
+
+                <Box
+                  sx={{
+                    mt: 1.5,
+                    display: 'grid',
+                    gridTemplateColumns: { xs: '1fr', sm: '1fr auto' },
+                    gap: 1,
+                    alignItems: 'center',
+                  }}
+                >
+                  <TextField
+                    label="Create a new expense type"
+                    value={newTypeName}
+                    onChange={(event) => setNewTypeName(event.target.value)}
+                    size="small"
+                    fullWidth
+                  />
+                  <Button
+                    variant="text"
+                    startIcon={<AddIcon />}
+                    onClick={handleAddType}
+                    disabled={!newTypeName.trim()}
+                    sx={{ whiteSpace: 'nowrap' }}
+                  >
+                    Add type
+                  </Button>
+                </Box>
+              </Box>
+
+              <Divider />
+
+              <Box
+                sx={{
+                  p: 2,
+                  borderRadius: 2,
+                  border: '1px solid',
+                  borderColor: editForm.payBack.isPayback ? 'primary.main' : 'divider',
+                  bgcolor: editForm.payBack.isPayback ? 'action.selected' : 'background.paper',
+                  transition: 'all 160ms ease',
+                }}
               >
-                <MenuItem value="false">No</MenuItem>
-                <MenuItem value="true">Yes</MenuItem>
-              </Select>
-            </FormControl>
-            <TextField
-              label="Payback Amount"
-              name="payBackAmount"
-              type="number"
-              value={editForm.payBack.amount}
-              onChange={handleEditChange}
-              fullWidth
-            />
-          </Stack>
+                <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2 }}>
+                  <Box>
+                    <Typography variant="subtitle2" sx={{ fontWeight: 800 }}>Payback</Typography>
+                    <Typography variant="caption" color="text.secondary">
+                      Record whether this expense was partially or fully returned
+                    </Typography>
+                  </Box>
+                  <FormControlLabel
+                    sx={{ m: 0 }}
+                    control={
+                      <Switch
+                        checked={editForm.payBack.isPayback}
+                        onChange={(event) => setEditForm((prev) => ({
+                          ...prev,
+                          payBack: { ...prev.payBack, isPayback: event.target.checked, amount: event.target.checked ? prev.payBack.amount : 0 },
+                        }))}
+                      />
+                    }
+                    label={editForm.payBack.isPayback ? 'Yes' : 'No'}
+                  />
+                </Box>
+
+                {editForm.payBack.isPayback && (
+                  <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2, mt: 2 }}>
+                    <TextField
+                      label="Payback amount"
+                      name="payBackAmount"
+                      type="number"
+                      value={editForm.payBack.amount}
+                      onChange={handleEditChange}
+                      size="small"
+                      fullWidth
+                      InputProps={{
+                        startAdornment: <InputAdornment position="start">₹</InputAdornment>,
+                        inputProps: { min: 0, max: editForm.price, step: '0.01' },
+                      }}
+                    />
+                    <Box sx={{ display: 'flex', alignItems: 'center' }}>
+                      <Typography variant="body2" color="text.secondary">
+                        Remaining: <strong>₹{Math.max(0, Number(editForm.price || 0) - Number(editForm.payBack.amount || 0)).toFixed(2)}</strong>
+                      </Typography>
+                    </Box>
+                  </Box>
+                )}
+              </Box>
+            </Stack>
+          )}
         </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setEditExpense(null)}>Cancel</Button>
-          <Button variant="contained" onClick={handleSaveEdit} disabled={updateLoading}>
-            Save
+
+        <Divider />
+        <DialogActions sx={{ px: { xs: 2, sm: 3 }, py: 2, gap: 1 }}>
+          <Button onClick={() => setEditExpense(null)} variant="text" sx={{ borderRadius: 2 }}>
+            Cancel
+          </Button>
+          <Button
+            variant="contained"
+            onClick={handleSaveEdit}
+            disabled={
+              updateLoading ||
+              !editForm.type ||
+              !editForm.category ||
+              Number(editForm.price) < 0 ||
+              (editForm.payBack.isPayback && Number(editForm.payBack.amount) > Number(editForm.price))
+            }
+            sx={{ borderRadius: 2, px: 2.5 }}
+          >
+            Save changes
           </Button>
         </DialogActions>
       </Dialog>
