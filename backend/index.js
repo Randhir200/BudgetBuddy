@@ -11,7 +11,7 @@ const { catchAsync } = require("./utils/catchAsync");
 const EventEmitter = require('events');
 const emitter = new EventEmitter();
 const app = express();
-app.use(express.json());
+app.use(express.json({ limit: process.env.API_JSON_LIMIT || '2mb' }));
 
 //cors
 app.use(cors({

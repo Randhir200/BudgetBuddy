@@ -34,12 +34,9 @@ import ReceiptLongOutlinedIcon from '@mui/icons-material/ReceiptLongOutlined';
 import TrendingUpOutlinedIcon from '@mui/icons-material/TrendingUpOutlined';
 import SearchOutlinedIcon from '@mui/icons-material/SearchOutlined';
 import CategoryOutlinedIcon from '@mui/icons-material/CategoryOutlined';
+import { formatCurrency } from '../../configs/currency';
 
 echarts.use([TitleComponent, TooltipComponent, GridComponent, LegendComponent, LineChart, CanvasRenderer]);
-
-function formatCurrency(value = 0) {
-  return `₹${Math.round(value).toLocaleString('en-IN')}`;
-}
 
 function getMonthRange(value: Date) {
   return {
@@ -128,7 +125,7 @@ const MerchantAnalysis: React.FC<MerchantAnalysisProps> = ({ topMerchants = [], 
         axisLine: { show: false },
         axisLabel: {
           color: theme.palette.text.secondary,
-          formatter: (value: number) => value >= 1000 ? `₹${Math.round(value / 1000)}k` : `₹${value}`,
+          formatter: (value: number) => value >= 1000 ? `${formatCurrency(Math.round(value / 1000))}k` : formatCurrency(value),
         },
         splitLine: { lineStyle: { color: theme.palette.divider, type: 'dashed' } },
       },

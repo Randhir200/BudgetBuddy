@@ -7,9 +7,9 @@ import { enqueueSnackbar } from 'notistack';
 import { apiClient } from '../configs/apiClient';
 import { fetchIncome } from '../ReduxToolkit/slices/incomeSlice';
 import { AppDispatch, RootState } from '../ReduxToolkit/store';
+import { formatCurrency, getCurrencySymbol } from '../configs/currency';
 
 const initialForm = { type: '', category: '', amount: '', dateRecieved: new Date().toISOString().slice(0, 10), description: '' };
-const currency = (amount: number) => `₹${Number(amount || 0).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
 
 const Income: React.FC = () => {
   const [form, setForm] = useState(initialForm);
@@ -68,7 +68,7 @@ const Income: React.FC = () => {
               <Grid container spacing={1.5}>
                 <Grid item xs={12} sm={6}><TextField label="Income source" placeholder="e.g. Salary" value={form.type} onChange={(event) => setForm({ ...form, type: event.target.value })} required fullWidth /></Grid>
                 <Grid item xs={12} sm={6}><TextField label="Category" placeholder="e.g. Employment" value={form.category} onChange={(event) => setForm({ ...form, category: event.target.value })} required fullWidth /></Grid>
-                <Grid item xs={12} sm={6}><TextField label="Amount" type="number" value={form.amount} onChange={(event) => setForm({ ...form, amount: event.target.value })} required fullWidth inputProps={{ min: 0, step: '0.01' }} InputProps={{ startAdornment: <Typography color="text.secondary" sx={{ mr: 1 }}>₹</Typography> }} /></Grid>
+                <Grid item xs={12} sm={6}><TextField label="Amount" type="number" value={form.amount} onChange={(event) => setForm({ ...form, amount: event.target.value })} required fullWidth inputProps={{ min: 0, step: '0.01' }} InputProps={{ startAdornment: <Typography color="text.secondary" sx={{ mr: 1 }}>{getCurrencySymbol()}</Typography> }} /></Grid>
                 <Grid item xs={12} sm={6}><TextField label="Date received" type="date" value={form.dateRecieved} onChange={(event) => setForm({ ...form, dateRecieved: event.target.value })} required fullWidth InputLabelProps={{ shrink: true }} /></Grid>
                 <Grid item xs={12}><TextField label="Note (optional)" placeholder="Add a short note" value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} fullWidth multiline minRows={2} /></Grid>
               </Grid>
@@ -97,7 +97,7 @@ const Income: React.FC = () => {
                         <Typography variant="caption" color="text.secondary" noWrap>{new Date(record.dateRecieved || record.createdAt).toLocaleDateString()}</Typography>
                       </Stack>
                     </Box>
-                    <Typography sx={{ fontWeight: 800, color: 'success.main', whiteSpace: 'nowrap' }}>{currency(record.amount)}</Typography>
+                    <Typography sx={{ fontWeight: 800, color: 'success.main', whiteSpace: 'nowrap' }}>{formatCurrency(record.amount, undefined, undefined, 2)}</Typography>
                     {record.description && <Typography variant="body2" color="text.secondary" sx={{ gridColumn: { xs: '1 / -1', sm: 'auto' } }}>{record.description}</Typography>}
                   </Box>
                 ))}

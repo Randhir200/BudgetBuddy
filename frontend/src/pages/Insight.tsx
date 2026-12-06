@@ -27,15 +27,13 @@ import { useDispatch, useSelector } from 'react-redux';
 import { fetchInsightDashboard } from '../ReduxToolkit/slices/insightSlice';
 import { AppDispatch, RootState } from '../ReduxToolkit/store';
 import MerchantAnalysis from '../components/Insight/MerchantAnalysis';
+import AiFinanceAssistant from '../components/Insight/AiFinanceAssistant';
+import { formatCurrency } from '../configs/currency';
 
 echarts.use([TitleComponent, TooltipComponent, GridComponent, LegendComponent, PieChart, BarChart, LineChart, CanvasRenderer]);
 
 const palette = ['#4F46E5', '#059669', '#D97706', '#DC2626', '#7C3AED', '#0891B2', '#DB2777', '#65A30D'];
 const userId = localStorage.getItem('userId');
-
-function formatCurrency(value = 0) {
-  return `₹${Math.round(value).toLocaleString('en-IN')}`;
-}
 
 function formatPercent(value = 0) {
   const prefix = value > 0 ? '+' : '';
@@ -128,7 +126,7 @@ const Insight: React.FC = () => {
   const pieOptions = {
     backgroundColor: 'transparent',
     color: palette,
-    tooltip: { trigger: 'item', formatter: '{b}: ₹{c} ({d}%)' },
+    tooltip: { trigger: 'item', formatter: (params: any) => `${params.name}: ${formatCurrency(params.value)} (${params.percent}%)` },
     legend: {
       bottom: 0,
       type: 'scroll',
@@ -435,6 +433,7 @@ const Insight: React.FC = () => {
           </Grid>
         </Grid>
 
+        <AiFinanceAssistant dateRange={dateRange} />
         <MerchantAnalysis topMerchants={topMerchants} allTimeMerchants={allTimeMerchants} />
       </Stack>
     </Box>

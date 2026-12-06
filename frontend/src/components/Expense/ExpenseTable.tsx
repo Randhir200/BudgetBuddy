@@ -45,6 +45,8 @@ import { RootState, AppDispatch } from "../../ReduxToolkit/store";
 import { useSelector, useDispatch } from 'react-redux';
 import { expenseDelete, expenseUpdate, fetchExpense } from '../../ReduxToolkit/slices/expenseSlice';
 import { addExpenseType, fetchExpenseType, updateExpenseType } from '../../ReduxToolkit/slices/expenseTypeSlice';
+import AiCategorySuggestion from './AiCategorySuggestion';
+import { formatCurrency, getCurrencySymbol } from '../../configs/currency';
 
 const columns = [
   { id: 'slNo', label: 'Sl.No.' },
@@ -436,7 +438,7 @@ const CustomTable = () => {
                         {formatDate(expense.createdAt)}
                       </Typography>
                       <Typography sx={{ fontWeight: 800, fontSize: '1.15rem', overflowWrap: 'anywhere' }}>
-                        ₹{Number(expense.price || 0).toLocaleString('en-IN')}
+                        {formatCurrency(expense.price || 0)}
                       </Typography>
                     </Box>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.25 }}>
@@ -490,7 +492,7 @@ const CustomTable = () => {
                         ) : (
                           <ThumbDownOffAltIcon color="info" fontSize="small" />
                         )}
-                        <Typography sx={{ fontSize: '0.82rem' }}>₹{expense.payBack?.amount || 0}</Typography>
+                        <Typography sx={{ fontSize: '0.82rem' }}>{formatCurrency(expense.payBack?.amount || 0)}</Typography>
                       </Box>
                     </Box>
                   </Box>
@@ -545,14 +547,14 @@ const CustomTable = () => {
                           </Box>
                         </Tooltip>
                       </TableCell>
-                      <TableCell align="left" sx={{ fontWeight: 750, whiteSpace: 'nowrap' }}>₹{Number(expense.price || 0).toLocaleString('en-IN')}</TableCell>
+                      <TableCell align="left" sx={{ fontWeight: 750, whiteSpace: 'nowrap' }}>{formatCurrency(expense.price || 0)}</TableCell>
                       <TableCell align="left">
                         <Box sx={{ display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center" }}>
                           <IconButton sx={{ cursor: "default" }}>
                             {expense.payBack?.isPayback ? <ThumbUpOffAltIcon color="success" fontSize="medium" />
                               : <ThumbDownOffAltIcon color="info" fontSize="medium" />}
                           </IconButton>
-                          ₹{expense.payBack?.amount || 0}
+                          {formatCurrency(expense.payBack?.amount || 0)}
                         </Box>
                       </TableCell>
                       <TableCell align="left">
@@ -661,7 +663,7 @@ const CustomTable = () => {
                 size="small"
                 fullWidth
                 InputProps={{
-                  startAdornment: <InputAdornment position="start">₹</InputAdornment>,
+                  startAdornment: <InputAdornment position="start">{getCurrencySymbol()}</InputAdornment>,
                   inputProps: { min: 0, step: '0.01' },
                 }}
               />
@@ -742,6 +744,14 @@ const CustomTable = () => {
                   clearOnBlur={false}
                 />
               </Box>
+
+              {editExpense?._id && <AiCategorySuggestion
+                expenseId={editExpense._id}
+                onApply={(suggestion) => {
+                  setEditForm((previous) => ({ ...previous, type: suggestion.type, category: suggestion.category }));
+                  setNewCategoryName(suggestion.category);
+                }}
+              />}
 
               <Box
                 sx={{
@@ -838,7 +848,7 @@ const CustomTable = () => {
                   fullWidth
                   disabled={!editForm.payBack.isPayback}
                   InputProps={{
-                    startAdornment: <InputAdornment position="start">₹</InputAdornment>,
+                    startAdornment: <InputAdornment position="start">{getCurrencySymbol()}</InputAdornment>,
                     inputProps: { min: 0, max: editForm.price, step: '0.01' },
                   }}
                 />
@@ -867,7 +877,7 @@ const CustomTable = () => {
         <DialogTitle>Delete Expense</DialogTitle>
         <DialogContent>
           <Typography>
-            Delete ₹{deleteExpense?.price} expense for {deleteExpense?.merchant || deleteExpense?.item}?
+            Delete {formatCurrency(deleteExpense?.price || 0)} expense for {deleteExpense?.merchant || deleteExpense?.item}?
           </Typography>
         </DialogContent>
         <DialogActions>

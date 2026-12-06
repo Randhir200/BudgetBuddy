@@ -55,6 +55,10 @@ const statusMap = new Map([
     [401, 'unauthorized'],
     [403, 'forbidden'],
     [404, 'notFound'],
+    [413, 'payloadTooLarge'],
+    [429, 'tooManyRequests'],
+    [502, 'upstreamError'],
+    [503, 'unavailable'],
     [500, 'internalError']
 ]);
 

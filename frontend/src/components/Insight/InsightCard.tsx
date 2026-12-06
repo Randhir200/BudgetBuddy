@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { AppDispatch, RootState } from '../../ReduxToolkit/store';
 import { useSelector, useDispatch } from 'react-redux';
 import { fetchBalance } from '../../ReduxToolkit/slices/insightSlice';
+import { formatCurrency } from '../../configs/currency';
 
 import {
   Box,
@@ -55,7 +56,7 @@ const InsightCard: React.FC = () => {
                     color: item.color,  // Set color based on the card type
                   }}
                 >
-                  ₹{item.amount.toLocaleString()}
+                  {formatCurrency(item.amount)}
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
                   {CurrentMonth}
