@@ -68,7 +68,7 @@ const Insight: React.FC = () => {
   });
   const panelSx = {
     p: { xs: 1.5, sm: 2 },
-    borderRadius: 2,
+    borderRadius: '15px',
     minWidth: 0,
     overflow: 'hidden',
     border: '1px solid',

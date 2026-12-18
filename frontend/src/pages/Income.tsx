@@ -58,7 +58,7 @@ const Income: React.FC = () => {
         </Box>
 
         <Collapse in={formOpen} unmountOnExit>
-          <Paper component="form" onSubmit={handleSubmit} elevation={0} sx={{ p: { xs: 1.75, sm: 2.5 }, border: '1px solid', borderColor: 'divider', borderRadius: 3, bgcolor: 'background.paper' }}>
+          <Paper component="form" onSubmit={handleSubmit} elevation={0} sx={{ p: { xs: 1.75, sm: 2.5 }, border: '1px solid', borderColor: 'divider', borderRadius: '15px', bgcolor: 'background.paper' }}>
             <Stack spacing={2}>
               <Box>
                 <Typography variant="h6" sx={{ fontWeight: 750 }}>Add an income record</Typography>
@@ -80,7 +80,7 @@ const Income: React.FC = () => {
           </Paper>
         </Collapse>
 
-        <Paper elevation={0} sx={{ p: { xs: 1.75, sm: 2.5 }, border: '1px solid', borderColor: 'divider', borderRadius: 3, overflow: 'hidden' }}>
+        <Paper elevation={0} sx={{ p: { xs: 1.75, sm: 2.5 }, border: '1px solid', borderColor: 'divider', borderRadius: '15px', overflow: 'hidden' }}>
           <Stack direction="row" alignItems="center" justifyContent="space-between" spacing={1} sx={{ mb: 1.75 }}>
             <Box><Typography variant="h6" sx={{ fontWeight: 750 }}>Income history</Typography><Typography variant="body2" color="text.secondary">{incomeData.length} {incomeData.length === 1 ? 'record' : 'records'}</Typography></Box>
             <AccountBalanceWalletOutlinedIcon color="primary" />

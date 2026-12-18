@@ -155,7 +155,7 @@ const MerchantAnalysis: React.FC<MerchantAnalysisProps> = ({ topMerchants = [], 
         elevation={0}
         sx={{
           p: { xs: 3, sm: 4 },
-          borderRadius: 3,
+          borderRadius: '15px',
           border: '1px solid',
           borderColor: 'divider',
           textAlign: 'center',
@@ -182,7 +182,7 @@ const MerchantAnalysis: React.FC<MerchantAnalysisProps> = ({ topMerchants = [], 
       elevation={0}
       sx={{
         p: { xs: 1.5, sm: 2.5 },
-        borderRadius: 3,
+        borderRadius: '15px',
         border: '1px solid',
         borderColor: 'divider',
         overflow: 'hidden',
@@ -217,20 +217,20 @@ const MerchantAnalysis: React.FC<MerchantAnalysisProps> = ({ topMerchants = [], 
             sx={{
               minHeight: 40,
               p: 0.5,
-              borderRadius: 2,
+              borderRadius: '10px',
               bgcolor: 'action.hover',
               '& .MuiTabs-indicator': { display: 'none' },
               '& .MuiTab-root': {
                 minHeight: 32,
                 px: 2,
-                borderRadius: 1.5,
+                borderRadius: '3px',
                 textTransform: 'none',
                 fontWeight: 700,
               },
               '& .Mui-selected': {
                 bgcolor: 'background.paper',
                 color: 'text.primary',
-                boxShadow: 1,
+                boxShadow: '0 1px 4px rgba(15,23,42,.12)',
               },
             }}
           >
@@ -296,7 +296,14 @@ const MerchantAnalysis: React.FC<MerchantAnalysisProps> = ({ topMerchants = [], 
 
         {selectedMerchant && merchantAnalysis && (
           <>
-            <Grid container spacing={{ xs: 1.25, sm: 1.5 }} sx={{ width: '100%', m: 0, minWidth: 0 }}>
+            <Grid container spacing={0} sx={{
+              width: '100%',
+              minWidth: 0,
+              display: 'grid',
+              gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(3, minmax(0, 1fr))' },
+              gap: { xs: 1.25, sm: 1.5 },
+              '& > .MuiGrid-item': { width: 'auto', maxWidth: 'none', flexBasis: 'auto', p: 0 },
+            }}>
               {[
                 {
                   label: tabValue === 0 ? 'This month' : 'All-time spend',
@@ -320,20 +327,8 @@ const MerchantAnalysis: React.FC<MerchantAnalysisProps> = ({ topMerchants = [], 
                   bg: 'rgba(5,150,105,.10)',
                 },
               ].map((metric) => (
-                  <Grid item xs={12} sm={4} key={metric.label} sx={{ display: 'flex', minWidth: 0 }}>
-                  <Paper
-                    elevation={0}
-                    sx={{
-                      height: '100%',
-                      width: '100%',
-                      minWidth: 0,
-                      p: 1.75,
-                      borderRadius: 2.5,
-                      border: '1px solid',
-                      borderColor: 'divider',
-                      bgcolor: 'background.paper',
-                    }}
-                  >
+                <Grid item xs={12} sm={4} key={metric.label} sx={{ display: 'flex', minWidth: 0 }}>
+                  <Paper elevation={0} sx={{ height: '100%', width: '100%', minWidth: 0, p: 1.75, borderRadius: '15px', border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper' }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
                       <Avatar variant="rounded" sx={{ width: 38, height: 38, bgcolor: metric.bg, color: metric.color }}>
                         {metric.icon}
@@ -350,9 +345,16 @@ const MerchantAnalysis: React.FC<MerchantAnalysisProps> = ({ topMerchants = [], 
               ))}
             </Grid>
 
-            <Grid container spacing={{ xs: 1.25, sm: 1.5 }} sx={{ width: '100%', m: 0, minWidth: 0 }}>
+            <Grid container spacing={0} sx={{
+              width: '100%',
+              minWidth: 0,
+              display: 'grid',
+              gridTemplateColumns: { xs: 'minmax(0, 1fr)', lg: 'minmax(0, 2fr) minmax(0, 1fr)' },
+              gap: { xs: 1.25, sm: 1.5 },
+              '& > .MuiGrid-item': { width: 'auto', maxWidth: 'none', flexBasis: 'auto', p: 0 },
+            }}>
               <Grid item xs={12} lg={8} sx={{ display: 'flex', minWidth: 0 }}>
-                <Paper elevation={0} sx={{ p: { xs: 1.5, sm: 2 }, width: '100%', minWidth: 0, height: '100%', borderRadius: 2.5, border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper' }}>
+                <Paper elevation={0} sx={{ p: { xs: 1.5, sm: 2 }, width: '100%', minWidth: 0, height: '100%', borderRadius: '15px', border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper' }}>
                   <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
                     <Box>
                       <Typography sx={{ fontWeight: 800 }}>Spend trend</Typography>
@@ -371,7 +373,7 @@ const MerchantAnalysis: React.FC<MerchantAnalysisProps> = ({ topMerchants = [], 
               </Grid>
 
               <Grid item xs={12} lg={4} sx={{ display: 'flex', minWidth: 0 }}>
-                <Paper elevation={0} sx={{ p: 2, width: '100%', minWidth: 0, height: '100%', borderRadius: 2.5, border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper' }}>
+                <Paper elevation={0} sx={{ p: 2, width: '100%', minWidth: 0, height: '100%', borderRadius: '15px', border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper' }}>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1.5 }}>
                     <CategoryOutlinedIcon fontSize="small" color="primary" />
                     <Typography sx={{ fontWeight: 800 }}>Top categories</Typography>
@@ -394,14 +396,7 @@ const MerchantAnalysis: React.FC<MerchantAnalysisProps> = ({ topMerchants = [], 
                             </Typography>
                           </Box>
                           <Box sx={{ height: 6, borderRadius: 99, bgcolor: 'action.hover', overflow: 'hidden' }}>
-                            <Box
-                              sx={{
-                                height: '100%',
-                                width: `${Math.max(8, (Number(category.amount) / categoryMax) * 100)}%`,
-                                borderRadius: 99,
-                                bgcolor: 'primary.main',
-                              }}
-                            />
+                            <Box sx={{ height: '100%', width: `${Math.max(8, (Number(category.amount) / categoryMax) * 100)}%`, borderRadius: 99, bgcolor: 'primary.main' }} />
                           </Box>
                         </Box>
                       ))}
@@ -413,7 +408,7 @@ const MerchantAnalysis: React.FC<MerchantAnalysisProps> = ({ topMerchants = [], 
               </Grid>
             </Grid>
 
-            <Paper elevation={0} sx={{ borderRadius: 2.5, border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper', overflow: 'hidden' }}>
+            <Paper elevation={0} sx={{ borderRadius: '15px', border: '1px solid', borderColor: 'divider', bgcolor: 'background.paper', overflow: 'hidden' }}>
               <Box sx={{ px: 2, py: 1.5, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
                 <Box>
                   <Typography sx={{ fontWeight: 800 }}>Recent transactions</Typography>

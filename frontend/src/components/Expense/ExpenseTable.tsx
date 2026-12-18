@@ -379,7 +379,7 @@ const CustomTable = () => {
 
   return (
     <>
-      <Paper sx={{ width: '100%', overflow: 'hidden', borderRadius: 2, border: '1px solid', borderColor: 'divider', boxShadow: '0 3px 14px rgba(15, 23, 42, 0.04)' }}>
+      <Paper sx={{ width: '100%', overflow: 'hidden', borderRadius: '15px', border: '1px solid', borderColor: 'divider', boxShadow: '0 3px 14px rgba(15, 23, 42, 0.04)' }}>
         {fetchLoading && <LinearProgress />}
         <Box sx={{ px: 2, pt: 1.75, pb: 0.5 }}>
           <Typography variant="subtitle1" sx={{ fontWeight: 750 }}>Your transactions</Typography>
@@ -428,7 +428,7 @@ const CustomTable = () => {
                   variant="outlined"
                   sx={{
                     p: 1.25,
-                    borderRadius: 2,
+                    borderRadius: '15px',
                     ...confidenceMeta.rowSx,
                   }}
                 >
@@ -606,7 +606,7 @@ const CustomTable = () => {
         maxWidth="sm"
         PaperProps={{
           sx: {
-            borderRadius: { xs: 3, sm: 4 },
+            borderRadius: '15px',
             m: { xs: 1, sm: 3 },
             overflow: 'hidden',
             maxHeight: { xs: 'calc(100vh - 16px)', sm: 'calc(100vh - 48px)' },
@@ -640,7 +640,7 @@ const CustomTable = () => {
                 gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
                 gap: 1.25,
                 p: 1.5,
-                borderRadius: 3,
+                borderRadius: '15px',
                 bgcolor: (theme) => theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.035)' : 'grey.50',
                 border: '1px solid',
                 borderColor: 'divider',
@@ -814,7 +814,7 @@ const CustomTable = () => {
                   gap: 1.25,
                   alignItems: 'center',
                   p: 1.25,
-                  borderRadius: 3,
+                  borderRadius: '15px',
                   border: '1px solid',
                   borderColor: editForm.payBack.isPayback ? 'success.light' : 'divider',
                   bgcolor: editForm.payBack.isPayback ? 'rgba(46, 125, 50, 0.08)' : 'background.paper',

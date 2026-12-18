@@ -124,7 +124,7 @@ const AiFinanceAssistant: React.FC<AiFinanceAssistantProps> = ({ dateRange }) =>
   };
 
   return (
-    <Paper elevation={0} sx={{ p: { xs: 1.5, sm: 2.5 }, border: '1px solid', borderColor: 'divider', borderRadius: 3, minWidth: 0, overflow: 'hidden' }}>
+    <Paper elevation={0} sx={{ p: { xs: 1.5, sm: 2.5 }, border: '1px solid', borderColor: 'divider', borderRadius: '15px', minWidth: 0, overflow: 'hidden' }}>
       <Stack spacing={2}>
         <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.25 }}>
           <Box sx={{ display: 'grid', placeItems: 'center', width: 40, height: 40, flexShrink: 0, borderRadius: 2, color: 'primary.main', bgcolor: 'action.selected' }}><AutoAwesomeIcon /></Box>
