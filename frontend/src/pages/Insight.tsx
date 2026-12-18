@@ -224,7 +224,7 @@ const Insight: React.FC = () => {
   const selectedDayTotal = selectedTransactions?.reduce((sum: number, item: any) => sum + Number(item.amount || 0), 0) || 0;
 
   return (
-    <Box sx={{ px: { xs: 0, sm: 1 }, py: { xs: 0.5, sm: 1 }, maxWidth: 1440, mx: 'auto', width: '100%', minWidth: 0, overflowX: 'hidden' }}>
+    <Box sx={{ px: 0, py: { xs: 0.5, sm: 1 }, maxWidth: 1440, mx: 'auto', width: '100%', minWidth: 0, overflowX: 'hidden' }}>
       <Stack spacing={{ xs: 1.5, sm: 2.25 }}>
         <Box sx={{ display: 'flex', flexDirection: { xs: 'column', sm: 'row' }, justifyContent: 'space-between', gap: 1.5 }}>
           <Box sx={{ minWidth: 0 }}>
@@ -253,7 +253,13 @@ const Insight: React.FC = () => {
         {dashboardLoading && <LinearProgress />}
         {dashboardError && <Alert severity="error">{dashboardError}</Alert>}
 
-        <Grid container spacing={{ xs: 1.25, sm: 1.5 }} sx={{ minWidth: 0, width: '100%', m: 0 }}>
+        <Grid container spacing={0} sx={{
+          minWidth: 0,
+          display: 'grid',
+          gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))' },
+          gap: { xs: 1.25, sm: 1.5 },
+          '& > .MuiGrid-item': { width: 'auto', maxWidth: 'none', flexBasis: 'auto', p: 0 },
+        }}>
           {metricCards.map((card) => (
             <Grid item xs={12} sm={6} lg={3} key={card.title} sx={{ minWidth: 0, display: 'flex' }}>
               <Paper sx={{ ...panelSx, width: '100%', minWidth: 0, minHeight: { xs: 120, sm: 132 }, display: 'flex', alignItems: 'center' }}>
@@ -272,7 +278,13 @@ const Insight: React.FC = () => {
           ))}
         </Grid>
 
-        <Grid container spacing={{ xs: 1.25, sm: 1.5 }} sx={{ minWidth: 0, width: '100%', m: 0 }}>
+        <Grid container spacing={0} sx={{
+          minWidth: 0,
+          display: 'grid',
+          gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 2fr) minmax(0, 1fr)' },
+          gap: { xs: 1.25, sm: 1.5 },
+          '& > .MuiGrid-item': { width: 'auto', maxWidth: 'none', flexBasis: 'auto', p: 0 },
+        }}>
           <Grid item xs={12} md={8} sx={{ minWidth: 0, display: 'flex' }}>
             <Paper sx={{ ...panelSx, width: '100%', minWidth: 0, height: '100%' }}>
               <Typography variant="subtitle1" sx={{ fontWeight: 750 }}>Daily transaction trend</Typography>
@@ -363,7 +375,13 @@ const Insight: React.FC = () => {
           </Grid>
         </Grid>
 
-        <Grid container spacing={{ xs: 1.25, sm: 1.5 }} sx={{ minWidth: 0, width: '100%', m: 0 }}>
+        <Grid container spacing={0} sx={{
+          minWidth: 0,
+          display: 'grid',
+          gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'minmax(0, 5fr) minmax(0, 7fr)' },
+          gap: { xs: 1.25, sm: 1.5 },
+          '& > .MuiGrid-item': { width: 'auto', maxWidth: 'none', flexBasis: 'auto', p: 0 },
+        }}>
           <Grid item xs={12} md={5} sx={{ minWidth: 0, display: 'flex' }}>
             <Paper sx={{ ...panelSx, width: '100%', minWidth: 0 }}>
               <Typography variant="subtitle1" sx={{ fontWeight: 750, mb: 1 }}>Expenses by type</Typography>
@@ -378,7 +396,13 @@ const Insight: React.FC = () => {
           </Grid>
         </Grid>
 
-        <Grid container spacing={{ xs: 1.25, sm: 1.5 }} sx={{ minWidth: 0, width: '100%', m: 0 }}>
+        <Grid container spacing={0} sx={{
+          minWidth: 0,
+          display: 'grid',
+          gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: 'repeat(3, minmax(0, 1fr))' },
+          gap: { xs: 1.25, sm: 1.5 },
+          '& > .MuiGrid-item': { width: 'auto', maxWidth: 'none', flexBasis: 'auto', p: 0 },
+        }}>
           <Grid item xs={12} md={4} sx={{ minWidth: 0, display: 'flex' }}>
             <Paper sx={{ ...panelSx, width: '100%', minWidth: 0, height: '100%' }}>
               <Typography sx={{ fontWeight: 700, mb: 1 }}>Top Merchants</Typography>

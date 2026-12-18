@@ -29,16 +29,12 @@ interface DashboardLayoutProps {
 
 export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, onToggleDarkMode, darkMode }) => {
   const [desktopOpen, setDesktopOpen] = React.useState(false);
-  const [mobileOpen, setMobileOpen] = React.useState(false);
   const theme = useTheme();
-  const mobile = useMediaQuery(theme.breakpoints.down('md'));
+  const narrowScreen = useMediaQuery(theme.breakpoints.down('md'));
+  const touchScreen = useMediaQuery('(pointer: coarse)');
+  const mobile = narrowScreen || touchScreen;
   const handleDrawerToggle = () => {
-    if (mobile) setMobileOpen((current) => !current);
-    else setDesktopOpen((current) => !current);
-  };
-
-  const handleDrawerClose = () => {
-    setMobileOpen(false);
+    setDesktopOpen((current) => !current);
   };
 
   return (
@@ -47,13 +43,13 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children, onTo
 
       {/* Topbar */}
       <TopBar onToggleDarkMode={onToggleDarkMode} darkMode={darkMode}
-        handleDrawerToggle={handleDrawerToggle} open={mobile ? mobileOpen : desktopOpen} />
+        handleDrawerToggle={handleDrawerToggle} open={mobile ? false : desktopOpen} mobile={mobile} />
 
       {/* SideMenu  */}
-      <SideMenu open={mobile ? mobileOpen : desktopOpen} handleDrawerClose={handleDrawerClose} handleDrawerToggle={handleDrawerToggle} />
+      <SideMenu open={mobile ? false : desktopOpen} handleDrawerToggle={handleDrawerToggle} mobile={mobile} />
 
       {/* Main Content */}
-      <Box component="main" sx={{ flexGrow: 1, minWidth: 0, width: '100%' }}>
+      <Box component="main" sx={{ flex: '1 1 0%', minWidth: 0, width: 'auto', maxWidth: '100%' }}>
         <DrawerHeader />
         <MainContent mobile={mobile}>{children}</MainContent>
       </Box>

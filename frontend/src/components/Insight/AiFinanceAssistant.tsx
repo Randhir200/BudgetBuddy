@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Alert, Box, Button, Chip, CircularProgress, Divider, FormControl, InputAdornment, InputLabel, MenuItem, Paper, Select, Stack, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, Chip, CircularProgress, Divider, FormControl, InputAdornment, InputLabel, LinearProgress, MenuItem, Paper, Select, Stack, TextField, Typography } from '@mui/material';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import SearchIcon from '@mui/icons-material/Search';
 import ReceiptLongIcon from '@mui/icons-material/ReceiptLong';
@@ -18,6 +18,7 @@ const formatCurrency = (value: number, currency = currencyCode, locale = currenc
 const AiFinanceAssistant: React.FC<AiFinanceAssistantProps> = ({ dateRange }) => {
   const [aiAvailable, setAiAvailable] = useState<boolean | null>(null);
   const [currencySettings, setCurrencySettings] = useState({ currency: currencyCode, locale: currencyLocale });
+  const [usage, setUsage] = useState<{ used: number; limit: number; remaining: number; resetAt: string; resetTimezone: string } | null>(null);
   const [action, setAction] = useState<Action | null>(null);
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
   const [result, setResult] = useState<any>(null);
@@ -36,10 +37,18 @@ const AiFinanceAssistant: React.FC<AiFinanceAssistantProps> = ({ dateRange }) =>
     apiClient.get('/ai/status').then((response) => {
       const status = response.data?.data;
       setAiAvailable(Boolean(status?.enabled));
+      setUsage(status?.usage || null);
       if (status?.currency) setCurrencySettings({ currency: status.currency, locale: status.currencyLocale || currencyLocale });
     }).catch(() => setAiAvailable(false));
     if (!expenseTypes.length) dispatch(fetchExpenseType(localStorage.getItem('userId')));
   }, [dispatch, expenseTypes.length]);
+
+  const refreshUsage = async () => {
+    try {
+      const response = await apiClient.get('/ai/status');
+      setUsage(response.data?.data?.usage || null);
+    } catch { /* Keep the last known usage if status refresh is temporarily unavailable. */ }
+  };
 
   const request = async (nextAction: Action, extra: Record<string, unknown> = {}) => {
     setLoading(true);
@@ -58,6 +67,7 @@ const AiFinanceAssistant: React.FC<AiFinanceAssistantProps> = ({ dateRange }) =>
       setError(requestError?.response?.data?.message || 'Could not complete this request.');
     } finally {
       setLoading(false);
+      void refreshUsage();
     }
   };
 
@@ -82,6 +92,7 @@ const AiFinanceAssistant: React.FC<AiFinanceAssistantProps> = ({ dateRange }) =>
       setError(requestError?.response?.data?.message || requestError?.message || 'Could not scan receipt.');
     } finally {
       setLoading(false);
+      void refreshUsage();
     }
   };
 
@@ -126,6 +137,14 @@ const AiFinanceAssistant: React.FC<AiFinanceAssistantProps> = ({ dateRange }) =>
 
         {aiAvailable === false && <Alert severity="info">AI answers need an API key configured on the server. Local budget guidance and unusual-spending checks are still available.</Alert>}
         {error && <Alert severity="error">{error}</Alert>}
+        {usage && <Box sx={{ p: 1.25, borderRadius: 2, bgcolor: 'action.hover' }}>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1, mb: 0.75 }}>
+            <Typography variant="body2" fontWeight={700}>Daily AI usage</Typography>
+            <Typography variant="body2" color="text.secondary">{usage.used} of {usage.limit} requests · {usage.remaining} left</Typography>
+          </Box>
+          <LinearProgress variant="determinate" value={usage.limit ? Math.min(100, usage.used / usage.limit * 100) : 0} color={usage.remaining === 0 ? 'warning' : 'primary'} sx={{ height: 6, borderRadius: 4 }} />
+          <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 0.5 }}>Resets {new Date(usage.resetAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short', timeZone: usage.resetTimezone })} UTC. Cached answers and local checks do not use a request.</Typography>
+        </Box>}
 
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(4, minmax(0, 1fr))' }, gap: 1 }}>
           <Button variant="outlined" onClick={() => request('summary')} disabled={loading || !aiAvailable} startIcon={<AutoAwesomeIcon />}>Monthly summary</Button>

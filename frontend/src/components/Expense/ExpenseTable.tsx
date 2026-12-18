@@ -132,10 +132,10 @@ function getConfidenceMeta(expense: any) {
 
 function getConfidenceIcon(label: string, fontSize: 'small' | 'medium' = 'medium') {
   if (label === 'Need Review') {
-    return <WarningAmberIcon color="error" fontSize={fontSize} />;
+    return <WarningAmberIcon color="warning" fontSize={fontSize} />;
   }
   if (label === 'Review') {
-    return <VisibilityIcon color="warning" fontSize={fontSize} />;
+    return <VisibilityIcon color="primary" fontSize={fontSize} />;
   }
 
   return <CheckCircleIcon color="success" fontSize={fontSize} />;
@@ -490,7 +490,7 @@ const CustomTable = () => {
                         {expense.payBack?.isPayback ? (
                           <ThumbUpOffAltIcon color="success" fontSize="small" />
                         ) : (
-                          <ThumbDownOffAltIcon color="info" fontSize="small" />
+                          <ThumbDownOffAltIcon sx={{ color: 'text.disabled' }} fontSize="small" />
                         )}
                         <Typography sx={{ fontSize: '0.82rem' }}>{formatCurrency(expense.payBack?.amount || 0)}</Typography>
                       </Box>
@@ -552,7 +552,7 @@ const CustomTable = () => {
                         <Box sx={{ display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center" }}>
                           <IconButton sx={{ cursor: "default" }}>
                             {expense.payBack?.isPayback ? <ThumbUpOffAltIcon color="success" fontSize="medium" />
-                              : <ThumbDownOffAltIcon color="info" fontSize="medium" />}
+                              : <ThumbDownOffAltIcon sx={{ color: 'text.disabled' }} fontSize="medium" />}
                           </IconButton>
                           {formatCurrency(expense.payBack?.amount || 0)}
                         </Box>

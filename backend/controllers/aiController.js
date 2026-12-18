@@ -18,6 +18,7 @@ const actions = {
 };
 
 exports.status = catchAsync(async (req, res) => {
+    const usage = await aiFinanceService.getDailyUsage(req.user.id);
     responseJson(res, 200, 'AI feature status', {
         enabled: config.enabled && config.hasApiKey && config.provider === 'openai',
         provider: config.provider,
@@ -25,7 +26,7 @@ exports.status = catchAsync(async (req, res) => {
         currency: config.currency,
         currencyLocale: config.currencyLocale,
         currencySymbol: config.currencySymbol,
-        maxDailyRequests: config.maxDailyRequests,
+        usage,
         features: ['summary', 'year-summary', 'ask', 'anomalies', 'budget', 'category', 'search', 'receipt'],
     });
 });

@@ -19,6 +19,22 @@ function assertAIConfigured() {
     return client;
 }
 
+async function getDailyUsage(userId) {
+    const now = new Date();
+    const dayKey = now.toISOString().slice(0, 10);
+    const resetAt = new Date(`${dayKey}T00:00:00.000Z`);
+    resetAt.setUTCDate(resetAt.getUTCDate() + 1);
+    const usage = await AIUsage.findOne({ userId, dayKey }).lean();
+    const used = Number(usage?.requestCount || 0);
+    return {
+        used,
+        limit: config.maxDailyRequests,
+        remaining: Math.max(0, config.maxDailyRequests - used),
+        resetAt: resetAt.toISOString(),
+        resetTimezone: 'UTC',
+    };
+}
+
 function normalizeCurrency(value) {
     if (typeof value === 'string') {
         return config.currency === 'USD' ? value : value.replace(/\$\s?(?=\d)/g, `${config.currencySymbol}`);
@@ -315,4 +331,4 @@ async function extractReceipt(userId, imageData, mimeType) {
     }).then((result) => ({ receipt: sanitizeReceiptResult(result), cached: result.cached }));
 }
 
-module.exports = { getPeriodData, monthlySummary, yearlySummary, answerQuestion, getAnomalies, getBudgetGuidance, suggestCategory, searchTransactions, extractReceipt };
+module.exports = { getDailyUsage, getPeriodData, monthlySummary, yearlySummary, answerQuestion, getAnomalies, getBudgetGuidance, suggestCategory, searchTransactions, extractReceipt };

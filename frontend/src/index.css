@@ -3,13 +3,9 @@
 @tailwind utilities;
 
 :root {
-  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
   line-height: 1.5;
   font-weight: 400;
-
-  color-scheme: light;
-  color: #172033;
-  background-color: #F6F7FB;
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -28,11 +24,33 @@ body {
   box-sizing: border-box;
   min-width: 320px;
   min-height: 100vh;
+  overscroll-behavior-y: none;
 }
 
 #root {
- margin: 0;
- padding: 0;
+  min-height: 100vh;
+}
+
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-thumb { background: rgba(110, 110, 115, .28); border: 2px solid transparent; border-radius: 99px; background-clip: padding-box; }
+::-webkit-scrollbar-thumb:hover { background-color: rgba(110, 110, 115, .45); }
+
+.app-toast {
+  transition: transform 180ms ease, opacity 180ms ease;
+}
+
+@media (max-width: 600px) {
+  .notistack-SnackbarContainer {
+    left: auto !important;
+    right: 12px !important;
+    width: min(360px, calc(100vw - 24px)) !important;
+    align-items: flex-end;
+  }
+
+  .app-toast {
+    width: 100%;
+    max-width: 100%;
+  }
 }
 
 

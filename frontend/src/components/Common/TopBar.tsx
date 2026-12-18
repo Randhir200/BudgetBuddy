@@ -34,6 +34,7 @@ interface GmailStatus {
 
 interface TopBarProps {
   open: boolean;
+  mobile: boolean;
   handleDrawerToggle: () => void;
   onToggleDarkMode: () => void;
   darkMode: boolean;
@@ -66,6 +67,7 @@ const AppBar = styled(MuiAppBar, {
 const TopBar: React.FC<TopBarProps> = ({
   open,
   handleDrawerToggle,
+  mobile,
   darkMode,
   onToggleDarkMode
 }) => {
@@ -73,7 +75,6 @@ const TopBar: React.FC<TopBarProps> = ({
   const { enqueueSnackbar } = useSnackbar();
   const theme = useTheme();
   const compact = useMediaQuery(theme.breakpoints.down('sm'));
-  const mobile = useMediaQuery(theme.breakpoints.down('md'));
   const email = localStorage.getItem('userEmail');
   const [gmailStatus, setGmailStatus] = useState<GmailStatus | null>(null);
   const [gmailLoading, setGmailLoading] = useState(false);
@@ -138,11 +139,11 @@ const TopBar: React.FC<TopBarProps> = ({
   return (
     <AppBar position="fixed" open={open}>
     <Toolbar sx={{ display: "flex", justifyContent: "space-between", minHeight: '60px !important', px: { xs: 1, sm: 2.5 }, position: 'relative' }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', minWidth: 40, zIndex: 1 }}>
-        {(mobile || !open) && <IconButton color="inherit" aria-label={open && mobile ? 'Close navigation' : 'Open navigation'} aria-expanded={mobile ? open : undefined} onClick={handleDrawerToggle} edge="start" sx={{ mr: 0.25, minWidth: 48, minHeight: 48, touchAction: 'manipulation' }}><MenuIcon /></IconButton>}
+      <Box sx={{ display: 'flex', alignItems: 'center', minWidth: { xs: 0, sm: 48 }, zIndex: 2 }}>
+        {!mobile && !open && <IconButton color="inherit" aria-label="Expand navigation" onClick={handleDrawerToggle} edge="start" sx={{ position: 'relative', zIndex: 2, mr: 0.25, width: 48, height: 48, touchAction: 'manipulation' }}><MenuIcon /></IconButton>}
       </Box>
-      <Typography variant={compact ? 'subtitle1' : 'h6'} noWrap component="div" sx={{ fontWeight: 800, letterSpacing: '-0.03em', position: { xs: 'absolute', sm: 'static' }, left: { xs: '50%', sm: 'auto' }, transform: { xs: 'translateX(-50%)', sm: 'none' }, whiteSpace: 'nowrap' }}>
-        Capital Care
+      <Typography variant={compact ? 'subtitle1' : 'h6'} noWrap component="div" sx={{ flexGrow: { xs: 1, sm: 0 }, ml: { xs: 1.5, sm: 0 }, textAlign: { xs: 'left', sm: 'inherit' }, fontWeight: 800, letterSpacing: '-0.03em', whiteSpace: 'nowrap', pointerEvents: 'none' }}>
+        ETracker
       </Typography>
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: { xs: 0, sm: 0.75 }, minWidth: 40, zIndex: 1 }}>
         <Tooltip title={gmailTooltip}>
