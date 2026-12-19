@@ -45,7 +45,7 @@ import { RootState, AppDispatch } from "../../ReduxToolkit/store";
 import { useSelector, useDispatch } from 'react-redux';
 import { expenseDelete, expenseUpdate, fetchExpense } from '../../ReduxToolkit/slices/expenseSlice';
 import { addExpenseType, fetchExpenseType, updateExpenseType } from '../../ReduxToolkit/slices/expenseTypeSlice';
-import AiCategorySuggestion from './AiCategorySuggestion';
+import TransactionClassificationSuggestion from './TransactionClassificationSuggestion';
 import { formatCurrency, getCurrencySymbol } from '../../configs/currency';
 
 const columns = [
@@ -647,12 +647,14 @@ const CustomTable = () => {
               }}
             >
               <TextField
-                label="Item"
+                label="Item or transaction description"
                 name="item"
                 value={editForm.item}
                 onChange={handleEditChange}
                 size="small"
                 fullWidth
+                placeholder="e.g. baby hair oil or advance for a tour"
+                helperText="Describe what this expense was for to get a type and category suggestion."
               />
               <TextField
                 label="Amount"
@@ -745,11 +747,13 @@ const CustomTable = () => {
                 />
               </Box>
 
-              {editExpense?._id && <AiCategorySuggestion
-                expenseId={editExpense._id}
+              {editExpense?._id && <TransactionClassificationSuggestion
+                description={editForm.item}
+                amount={editForm.price}
+                merchant={editExpense.merchant || ''}
                 onApply={(suggestion) => {
                   setEditForm((previous) => ({ ...previous, type: suggestion.type, category: suggestion.category }));
-                  setNewCategoryName(suggestion.category);
+                  setNewCategoryName(suggestion.newCategory ? suggestion.category : '');
                 }}
               />}
 

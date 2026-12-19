@@ -11,7 +11,7 @@ module.exports = {
     currency,
     currencyLocale,
     currencySymbol,
-    maxDailyRequests: Math.max(1, Number(process.env.AI_MAX_DAILY_REQUESTS || 25)),
+    maxDailyRequests: Math.max(1, Number(process.env.AI_MAX_DAILY_REQUESTS || 20)),
     cacheHours: Math.max(1, Number(process.env.AI_CACHE_HOURS || 24)),
     maxQuestionLength: Math.max(100, Number(process.env.AI_MAX_QUESTION_LENGTH || 400)),
     maxReceiptBytes: Math.max(100_000, Number(process.env.AI_MAX_RECEIPT_BYTES || 700_000)),

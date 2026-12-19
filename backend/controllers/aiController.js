@@ -13,6 +13,7 @@ const actions = {
     anomalies: (userId, body) => aiFinanceService.getAnomalies(userId, body.firstDate, body.lastDate),
     budget: (userId) => aiFinanceService.getBudgetGuidance(userId),
     category: (userId, body) => aiFinanceService.suggestCategory(userId, body.expenseId),
+    'classify-transaction': (userId, body) => aiFinanceService.suggestTransactionClassification(userId, body.description, body.amount, body.merchant),
     search: (userId, body) => aiFinanceService.searchTransactions(userId, body.query),
     receipt: (userId, body) => aiFinanceService.extractReceipt(userId, body.imageData, body.mimeType),
 };
@@ -27,7 +28,7 @@ exports.status = catchAsync(async (req, res) => {
         currencyLocale: config.currencyLocale,
         currencySymbol: config.currencySymbol,
         usage,
-        features: ['summary', 'year-summary', 'ask', 'anomalies', 'budget', 'category', 'search', 'receipt'],
+        features: ['summary', 'year-summary', 'ask', 'anomalies', 'budget', 'category', 'classify-transaction', 'search', 'receipt'],
     });
 });
 

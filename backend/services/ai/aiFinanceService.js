@@ -46,7 +46,7 @@ function normalizeCurrency(value) {
     return value;
 }
 
-async function callModel({ userId, action, cacheInput, messages, json = true, maxTokens = config.maxOutputTokens }) {
+async function callModel({ userId, action, cacheInput, messages, json = true, maxTokens = config.maxOutputTokens, temperature }) {
     const openai = assertAIConfigured();
     const cacheKey = stableHash({ action, model: config.model, input: cacheInput });
     const cached = await AIResponseCache.findOne({ userId, cacheKey, expiresAt: { $gt: new Date() } }).lean();
@@ -70,6 +70,7 @@ async function callModel({ userId, action, cacheInput, messages, json = true, ma
             model: config.model,
             messages,
             max_tokens: maxTokens,
+            ...(temperature !== undefined ? { temperature } : {}),
             ...(json ? { response_format: { type: 'json_object' } } : {}),
         });
         const text = completion.choices?.[0]?.message?.content || '';
@@ -279,6 +280,47 @@ async function suggestCategory(userId, expenseId) {
     return { suggestion: { type: result.type, category: result.category, reason: String(result.reason || '').slice(0, 180) }, cached: result.cached };
 }
 
+async function suggestTransactionClassification(userId, description, amount, merchant = '') {
+    const cleanDescription = String(description || '').trim().slice(0, config.maxQuestionLength);
+    if (cleanDescription.length < 3) throw appError('Describe the transaction in a few words first.', 400);
+    const numericAmount = Number(amount);
+    const cleanAmount = Number.isFinite(numericAmount) && numericAmount > 0 ? numericAmount : null;
+    const cleanMerchant = String(merchant || '').trim().slice(0, 120);
+    const configs = await ExpenseType.find({ userId }).select('type categories').lean();
+    const allowed = configs.flatMap((item) => (item.categories || [])
+        .filter((category) => category.isActive !== false)
+        .map((category) => ({ type: item.type, category: category.name, description: category.description || '' })));
+    if (!allowed.length) throw appError('Add expense categories before requesting a suggestion.', 400);
+    const standardTypes = new Set(['Needs', 'Wants', 'Savings', 'Ignore']);
+    const standardOptions = allowed.filter((item) => standardTypes.has(item.type));
+    const classificationOptions = standardOptions.length ? standardOptions : allowed;
+
+    const result = await callModel({
+        userId,
+        action: 'transaction-classification-v3',
+        cacheInput: { description: cleanDescription.toLowerCase(), merchant: cleanMerchant.toLowerCase(), amount: cleanAmount, allowed: classificationOptions, currency: config.currency },
+        messages: [
+            { role: 'system', content: `Classify a personal expense using the supplied allowed types and categories. The type must describe the financial nature of the expense, never an event, person, destination, or merchant name. When standard types are available, use their meanings: Needs = essential, Wants = discretionary including leisure travel and optional housing, Savings = saving or investing, Ignore = not an expense. Follow the user's stated intent: if they say an expense is unnecessary, discretionary, or explicitly not a Need, choose Wants when available, even if the item is normally essential (for example rent). Do not assume every rent payment is a Need. If the best-fitting category does not exist under the chosen type, propose a concise new category name under that type and set "newCategory": true. Do not create a new type when a standard type is available. Prioritize the transaction description and explicit user intent; use merchant only as supporting context and amount only as context. Do not invent an event the user did not mention. If uncertain, choose the closest type and explain briefly. Do not infer personal details. Money is in ${config.currency}. Return JSON only: {"type":"...","category":"...","newCategory":true|false,"reason":"..."}.` },
+            { role: 'user', content: JSON.stringify({ description: cleanDescription, merchant: cleanMerchant || null, amount: cleanAmount, currency: config.currency, allowed: classificationOptions }) },
+        ],
+        maxTokens: 120,
+        temperature: 0.1,
+    });
+    const validType = classificationOptions.some((item) => item.type === result.type);
+    const categoryExists = classificationOptions.some((item) => item.type === result.type && item.category.toLowerCase() === String(result.category || '').trim().toLowerCase());
+    const category = String(result.category || '').trim().slice(0, 80);
+    if (!validType || !category) return { suggestion: null, message: 'No suitable type was found in your expense types.' };
+    return {
+        suggestion: {
+            type: result.type,
+            category,
+            newCategory: !categoryExists,
+            reason: String(result.reason || '').slice(0, 180),
+        },
+        cached: result.cached,
+    };
+}
+
 async function searchTransactions(userId, query) {
     const cleanQuery = String(query || '').trim().slice(0, config.maxQuestionLength);
     if (!cleanQuery) throw appError('Enter a transaction search.', 400);
@@ -331,4 +373,4 @@ async function extractReceipt(userId, imageData, mimeType) {
     }).then((result) => ({ receipt: sanitizeReceiptResult(result), cached: result.cached }));
 }
 
-module.exports = { getDailyUsage, getPeriodData, monthlySummary, yearlySummary, answerQuestion, getAnomalies, getBudgetGuidance, suggestCategory, searchTransactions, extractReceipt };
+module.exports = { getDailyUsage, getPeriodData, monthlySummary, yearlySummary, answerQuestion, getAnomalies, getBudgetGuidance, suggestCategory, suggestTransactionClassification, searchTransactions, extractReceipt };
